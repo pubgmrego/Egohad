@@ -317,7 +317,7 @@ body.joy:has(#game.on){overscroll-behavior:none}
 <div class="mrow small"><button data-go="tasks">📋 Úkoly</button><button data-go="ladder">🏆 Žebříček</button></div>
 <button id="cloudbtn">☁️ Přihlásit a ukládat postup</button>
 <button data-go="social" id="msgbtn" aria-label="Zprávy">✉️</button>
-<small id="vcorner">verze 1.7 (beta)</small>
+<small id="vcorner">verze 1.8 (beta)</small>
 <button data-go="settings" id="gear" aria-label="Nastavení">⚙️</button></div>
 <div id="tasks" class="screen"><h1>Úkoly</h1>
 <div class="tabs"><button data-tk="d">Denní</button><button data-tk="w">Týdenní</button><button data-tk="a">Úspěchy</button></div>
@@ -388,7 +388,7 @@ body.joy:has(#game.on){overscroll-behavior:none}
 <input id="vol" type="range" min="0" max="100" step="5" aria-label="Hlasitost zvuků"></div>
 <button id="vib"></button>
 <div class="card" style="width:240px;box-sizing:border-box;text-align:center"><b>Ovládání</b><div style="display:flex;flex-direction:column;gap:10px;margin:10px 0 6px"><button id="cswipe">👆 Tahem</button><button id="cpad">🎮 Tlačítka</button><button id="cduo">🙌 Dvě ruce</button><button id="cjoy">🕹️ Joystick</button></div><small id="chint"></small></div>
-<small id="ver">Had · verze 1.7 (beta)</small>
+<small id="ver">Had · verze 1.8 (beta)</small>
 <button data-go="menu">← Zpět</button></div>
 <div id="freeset" class="screen"><h1>Free game</h1>
 <div id="diffs"></div>
@@ -2165,11 +2165,11 @@ function renderLadder(){
 }
 {const $=i=>document.getElementById(i);$('lon').onclick=()=>{lonline=true;renderLadder()};$('lme').onclick=()=>{lonline=false;renderLadder()};}
 syncTasks();
-// testovací tlačítko je pro hráče schované; autor ho ukáže (nebo schová) pěti klepnutími na nadpis Had
-{const t=document.getElementById('testbtn'),get=()=>{try{return localStorage.getItem('had-dev')==='1'}catch(e){return false}};
- const show=()=>t.style.display=TEST||get()?'':'none';let n=0,at=0;
- document.querySelector('#menu h1').addEventListener('click',()=>{const now=Date.now();n=now-at<1200?n+1:1;at=now;if(n<5)return;n=0;try{localStorage.setItem('had-dev',get()?'0':'1')}catch(e){}show();snd('gold')});
- show()}
+// testovací tlačítko vidí jen správce hry (kdo jím je, rozhodují pravidla na serveru)
+const testAdmin={get(){try{return localStorage.getItem('had-admin')==='1'}catch(e){return false}},
+ set(v){try{v?localStorage.setItem('had-admin','1'):localStorage.removeItem('had-admin')}catch(e){}this.show()},
+ show(){document.getElementById('testbtn').style.display=TEST||this.get()?'':'none'}};
+testAdmin.show();
 // ---------- účet a ukládání do cloudu (Firebase); funguje jen na webu, hra sama běží i bez něj ----------
 const FB={apiKey:'AIzaSyDzc20mau6ewY4oNml555nIXPiqTc_cQHQ',authDomain:'had-game-30807.firebaseapp.com',projectId:'had-game-30807',storageBucket:'had-game-30807.firebasestorage.app',messagingSenderId:'364786796484',appId:'1:364786796484:web:6bc7dabec1a1588b8d4691'};
 {const $=i=>document.getElementById(i),SYNC=['had-prof','had-done','had-stars','had-skin2','had-floor2','had-me','had-free','had-tasks'];
@@ -2354,9 +2354,10 @@ const FB={apiKey:'AIzaSyDzc20mau6ewY4oNml555nIXPiqTc_cQHQ',authDomain:'had-game-
   window.social={
    user(){
     subs.forEach(f=>f());subs=[];stopChat();news=[];pairs=[];admin=false;openId=null;code='';
+    if(!user)testAdmin.set(false);
     if(user&&!TEST){
      code=codeOf(user.uid);publishCode();
-     fs.getDoc(fs.doc(db,'admin','check')).then(()=>{admin=true;render()}).catch(()=>{});
+     fs.getDoc(fs.doc(db,'admin','check')).then(()=>{admin=true;testAdmin.set(true);render()}).catch(e=>{if(e&&e.code==='permission-denied')testAdmin.set(false)});
      subs.push(fs.onSnapshot(fs.query(fs.collection(db,'news'),fs.orderBy('t','desc'),fs.limit(20)),s=>{news=[];s.forEach(d=>news.push({id:d.id,...d.data()}));render()},()=>{}));
      subs.push(fs.onSnapshot(fs.query(fs.collection(db,'pairs'),fs.where('u','array-contains',user.uid)),s=>{pairs=[];s.forEach(d=>pairs.push({id:d.id,...d.data()}));render();if(on('chat'))chat()},()=>{}));
     }
