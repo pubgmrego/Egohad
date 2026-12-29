@@ -266,7 +266,7 @@ canvas.fr9{box-shadow:0 0 0 4px #8b5a2b,0 0 0 6px #d9b77a}canvas.fr10{box-shadow
 #cbar input{flex:1}
 #chat #cbar button{width:56px;min-width:0;flex:none;padding:0}
 #menu [data-go="social"].dot::after,#tnews.dot::after,#tfr.dot::after,.fr-row.dot button.open::after{content:'';position:absolute;top:-3px;right:2px;width:15px;height:15px;border-radius:50%;background:#ef4444;border:3px solid #fff;box-sizing:border-box}
-#vcorner{position:fixed;left:12px;bottom:12px;color:#9ca3af;font-size:13px;pointer-events:none}
+
 #menu>#msgbtn{position:fixed;top:17px;right:90px;width:48px;height:48px;min-width:0;padding:0;border-radius:50%;font-size:24px;line-height:48px}
 #tnews,#tfr,.fr-row button.open{position:relative}
 #dinfo{text-align:center;line-height:1.5}#dinfo b{color:#facc15}
@@ -338,6 +338,15 @@ body.ny #menu.tight #nyear{font-size:40px}
 body #menu.tight>#bplay{font-size:24px;padding:10px}
 body #menu.tight .mrow button{padding:8px 4px;font-size:16px}
 body #menu.tight>#cloudbtn{padding:6px 10px;font-size:13px}
+#menu>#vcorner{position:fixed;left:10px;bottom:10px;width:auto;min-width:0;font-size:12px;padding:7px 11px;background:rgba(55,65,81,.85);color:#e5e7eb;box-shadow:none;pointer-events:auto;letter-spacing:0}
+#menu>#updbtn{display:none;position:fixed;left:50%;bottom:80px;transform:translateX(-50%);width:max-content;max-width:92vw;font-size:17px;padding:13px 18px;background:#ea580c;z-index:5}
+#upd{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);align-items:center;justify-content:center;z-index:45}
+#upd.on{display:flex}
+#upd .card{width:min(92vw,340px);box-sizing:border-box;display:flex;flex-direction:column;gap:12px;text-align:left;max-height:84vh;max-height:84dvh;padding:16px}
+#upd .card>b{font-size:22px;text-align:center}
+#ulist{overflow-y:auto;font-size:15px;line-height:1.45;color:#d1d5db}
+#ulist h3{margin:4px 0 2px;color:#facc15;font-size:17px}#ulist h4{margin:8px 0 2px;color:#fff;font-size:15px}
+#ulist ul{margin:0;padding-left:20px}
 </style>
 </head>
 <body>
@@ -351,7 +360,8 @@ body #menu.tight>#cloudbtn{padding:6px 10px;font-size:13px}
 <button id="cloudbtn">☁️ Přihlásit a ukládat postup</button>
 <button data-go="wheel" id="wheelbtn" aria-label="Kolo štěstí">🎡</button>
 <button data-go="social" id="msgbtn" aria-label="Zprávy">✉️</button>
-<small id="vcorner">verze 1.8 (beta)</small>
+<button id="vcorner">verze 1.8 (beta) · co je nového</button>
+<button id="updbtn"></button>
 <button data-go="settings" id="gear" aria-label="Nastavení">⚙️</button></div>
 <div id="tasks" class="screen"><h1>Úkoly</h1>
 <div class="tabs"><button data-tk="d">Denní</button><button data-tk="w">Týdenní</button><button data-tk="a">Úspěchy</button></div>
@@ -375,6 +385,7 @@ body #menu.tight>#cloudbtn{padding:6px 10px;font-size:13px}
 <div id="wheel" class="screen"><h1>Kolo štěstí</h1><div id="wwallet"></div>
 <div id="wbox"><canvas id="wcv" width="600" height="600"></canvas><i></i><b>🐍</b></div>
 <div id="wres"></div><button id="wspin">ZATOČIT</button><small id="wnote"></small><small id="wsure"></small><button data-go="menu">← Zpět</button></div>
+<div id="upd"><div class="card"><b>📰 Co je nového</b><div id="ulist"></div><button id="uclose">Zavřít</button></div></div>
 <div id="tutor" class="screen"><h1>Tutoriál</h1>
 <div class="card tut"><b>🐍 Ovládání</b>Šipkami, joystickem, tahem prstem, nebo oběma rukama (vyber v ⚙️ Nastavení). Had se nemůže otočit přímo zpátky.</div>
 <div class="card tut"><b>🗺️ Kampaň</b>Mise jdou po sobě. Splň úkol mise a odemkne se další. Každá desátá mise je boss.</div>
@@ -428,6 +439,7 @@ body #menu.tight>#cloudbtn{padding:6px 10px;font-size:13px}
 <button id="mnext" style="width:100%;margin-top:10px;font-size:15px"></button></div>
 <button id="vib"></button>
 <div class="card" style="width:240px;box-sizing:border-box;text-align:center"><b>Ovládání</b><div style="display:flex;flex-direction:column;gap:10px;margin:10px 0 6px"><button id="cswipe">👆 Tahem</button><button id="cpad">🎮 Tlačítka</button><button id="cduo">🙌 Dvě ruce</button><button id="cjoy">🕹️ Joystick</button></div><small id="chint"></small></div>
+<button id="notesbtn">📰 Co je nového</button>
 <small id="ver">Had · verze 1.8 (beta)</small>
 <button data-go="menu">← Zpět</button></div>
 <div id="freeset" class="screen"><h1>Free game</h1>
@@ -2165,7 +2177,7 @@ document.getElementById('pyes').onclick=()=>{closePause();live=false;pausedAt=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&pause()){fromBar=false;showPause(false)}});
 addEventListener('keydown',e=>{if(e.key==='p'||e.key==='Escape'){if(pausedAt)resume();else if(pause())showPause(false)}});
 function reset(){live=false;pausedAt=0;closePause();hide();if(level<0)buildFree();initBoss();newRound();used={};item=null;mice=0;calms=0;sheds=0;gold=false;calmUntil=0;calmReady=0;shedReady=0;husk=[];heads=level<0||!prof.sk[0]?0:headStats(prof.sk[0]).saves;hud();clearTimeout(timer);cancelAnimationFrame(raf);won=false;snake=[[10,10],[9,10],[8,10],[7,10],[6,10],[5,10]];dir=[1,0];next=dir;food=[14,10];score=0;old=snake[snake.length-1];btn.textContent='Hrát';show();draw()}
-function go(id){if(id!=='game')daily=null;for(const m of['avabox','album','rewards','confirm']){const e=document.getElementById(m);if(e)e.classList.remove('on')}if(id!=='game'&&realSk){prof.sk=realSk;realSk=null}all('.screen').forEach(c=>c.classList.toggle('on',c.id===id));if(id==='skins')level=-1;reset();if(id!=='game')paint(floor);if(id==='campaign')campaign();if(id==='shop')shop();if(id==='me')profile();if(id==='menu')drawAva();if(id==='wheel')wheelShow();if(id==='menu'){fitMenu();nyMenu()}if((id==='menu'||id==='wheel')&&window.board)board.winner();if(id!=='game')saveMe();updateDot();if(id==='freeset')mark();if(id==='dailyset')renderDaily();if(window.social)social.show(id);if(id==='tasks')renderTasks();if(id==='ladder')renderLadder();if(id==='skins')tab(false)}
+function go(id){if(id!=='game')daily=null;for(const m of['avabox','album','rewards','confirm','upd']){const e=document.getElementById(m);if(e)e.classList.remove('on')}if(id!=='game'&&realSk){prof.sk=realSk;realSk=null}all('.screen').forEach(c=>c.classList.toggle('on',c.id===id));if(id==='skins')level=-1;reset();if(id!=='game')paint(floor);if(id==='campaign')campaign();if(id==='shop')shop();if(id==='me')profile();if(id==='menu')drawAva();if(id==='wheel')wheelShow();if(id==='menu'){fitMenu();nyMenu()}if((id==='menu'||id==='wheel')&&window.board)board.winner();if(id!=='game')saveMe();updateDot();if(id==='freeset')mark();if(id==='dailyset')renderDaily();if(window.social)social.show(id);if(id==='tasks')renderTasks();if(id==='ladder')renderLadder();if(id==='skins')tab(false)}
 all('[data-go]').forEach(e=>e.onclick=()=>go(e.dataset.go));
 document.getElementById('free').onclick=()=>go('freeset');
 document.getElementById('dplay').onclick=()=>{daily=todayKey();test=false;level=-1;go('game');start()};
@@ -2620,6 +2632,34 @@ setInterval(()=>{if(document.getElementById('wheel').classList.contains('on'))wh
 addEventListener('resize',nyMenu);
 // účet a přihlašovací tlačítko se ukážou až chvíli po startu, výzdoba se pak přizpůsobí
 setTimeout(nyMenu,1500);if(document.fonts)document.fonts.ready.then(nyMenu);
+// ---------- co je nového a aktualizace ----------
+// při každé nové verzi: zvednout VERSION a přidat záznam na začátek NOTES
+const VERSION='1.8';
+const NOTES=[
+ {v:'1.8',date:'30. 12. 2026',
+  added:['🎆 Silvestrovské menu s odpočtem do půlnoci','🎡 Kolo štěstí: každý den jedno zatočení','🐍 Skin, mapa a rámeček Ohňostroj (z kola, do 6. 1.)','🏆 Vítěz denní výzvy dostane zatočení navíc','🎵 5 skladeb na pozadí a zvlášť hlasitost hudby','📰 Okno Co je nového'],
+  changed:['Menu už nejde posouvat']},
+ {v:'1.7',date:'29. 12. 2026',
+  added:['🏴‍☠️ Sety Pirát, Ninja a Vesmír za levely','🖼️ Rámečky Liány, Sýrový a Hadí kůže','🤪 Denní výzva s více myšmi a bláznivými efekty'],
+  changed:['Šupiny jsou teď hadí zuby','U levelů s dárkem je vidět jeho miniatura']}];
+function showNotes(){
+ document.getElementById('ulist').innerHTML=NOTES.map(n=>'<h3>Verze '+n.v+' (beta) · '+n.date+'</h3>'+[['✨ Přidáno',n.added],['🔧 Upraveno',n.changed]].filter(p=>p[1]&&p[1].length).map(p=>'<h4>'+p[0]+'</h4><ul>'+p[1].map(t=>'<li>'+t+'</li>').join('')+'</ul>').join('')).join('<hr style="border-color:#374151">');
+ document.getElementById('upd').classList.add('on');document.getElementById('ulist').scrollTop=0;
+ try{localStorage.setItem('had-seenver',VERSION)}catch(e){}
+}
+document.getElementById('vcorner').onclick=showNotes;document.getElementById('notesbtn').onclick=showNotes;
+document.getElementById('uclose').onclick=()=>document.getElementById('upd').classList.remove('on');
+// po aktualizaci se okno jednou ukáže samo (úplně novým hráčům ne)
+try{if(localStorage.getItem('had-seenver')!==VERSION){if(me.games>0)showNotes();else localStorage.setItem('had-seenver',VERSION)}}catch(e){}
+const newer=(a,b)=>{const p=a.split('.').map(Number),q=b.split('.').map(Number);for(let i=0;i<Math.max(p.length,q.length);i++){const d=(p[i]||0)-(q[i]||0);if(d)return d>0}return false};
+let checked=0;
+async function checkUpdate(){
+ if(!/^https?:/.test(location.protocol)||Date.now()-checked<600000)return;checked=Date.now();
+ try{const t=await(await fetch(location.pathname+'?check='+checked,{cache:'no-store'})).text(),m=t.match(/const VERSION='([0-9.]+)'/);
+  if(m&&newer(m[1],VERSION)){const b=document.getElementById('updbtn');b.textContent='🔄 Nová verze '+m[1]+' · aktualizovat';b.style.display='block';b.onclick=()=>location.replace(location.pathname+'?v='+m[1]+'-'+Date.now())}
+ }catch(e){checked=0}
+}
+checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 snake=[[10,10],[9,10],[8,10],[7,10],[6,10],[5,10]];food=[14,10];score=0;old=snake[snake.length-1];show();draw();drawAva();updateDot();fitMenu();nyMenu();setTimeout(()=>{fitMenu();nyMenu()},1400);
 </script>
 </body>
