@@ -230,6 +230,30 @@ button.fr6::before{content:'★';position:absolute;left:50%;bottom:-10px;transfo
 #llist span.no{color:#6b7280}
 #llist div{gap:10px}#llist span.who{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}
 #llist div.mine{color:#facc15;font-weight:600}
+#social textarea,#social input,#cbar input{font:inherit;font-size:16px;background:#111827;color:#fff;border:2px solid #4b5563;border-radius:12px;padding:9px 12px;box-sizing:border-box;width:100%;min-width:0}
+#social .card{display:flex;flex-direction:column;gap:8px;text-align:center}
+#social .card button{font-size:16px;padding:9px}
+#snews,#sfr,#nlist,#flist{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+#compose,#soff,#slogin{display:none}
+#mycode{font-size:32px;font-weight:600;letter-spacing:5px;color:#facc15}
+#fcode{text-align:center;text-transform:uppercase}
+.news{text-align:left!important;white-space:pre-wrap;overflow-wrap:anywhere}
+.news small{color:#9ca3af}
+.fr-row{display:flex;align-items:center;gap:8px}
+.fr-row canvas{width:40px;height:40px;border-radius:50%;flex:none}
+.fr-row span{flex:1;min-width:0;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#social .fr-row button{width:auto;min-width:0;flex:none;padding:8px 12px}
+.snote{color:#9ca3af;font-size:12px;text-align:center;max-width:320px}
+#msgs{display:flex;flex-direction:column;gap:6px;height:46vh;overflow-y:auto}
+#msgs div{max-width:82%;padding:7px 11px;border-radius:14px;background:#374151;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
+#msgs div.me{align-self:flex-end;background:#16a34a}
+#msgs small{display:block;font-size:11px;opacity:.6}
+#cbar{display:flex;gap:8px;width:min(92vw,360px)}
+#cbar input{flex:1}
+#chat #cbar button{width:56px;min-width:0;flex:none;padding:0}
+#menu [data-go="social"].dot::after,#tnews.dot::after,#tfr.dot::after,.fr-row.dot button.open::after{content:'';position:absolute;top:-3px;right:2px;width:15px;height:15px;border-radius:50%;background:#ef4444;border:3px solid #fff;box-sizing:border-box}
+#menu>#msgbtn{position:fixed;top:17px;right:82px;width:48px;height:48px;min-width:0;padding:0;border-radius:50%;font-size:24px;line-height:48px}
+#tnews,#tfr,.fr-row button.open{position:relative}
 #lnote{display:block;color:#9ca3af;font-size:13px;margin-top:6px}
 #llogin{display:none;margin-top:10px;font-size:16px}
 #ladder .tabs button{font-size:14px;padding:9px 2px}
@@ -274,6 +298,7 @@ body.joy:has(#game.on){overscroll-behavior:none}
 <div class="mrow"><button data-go="skins">Skiny</button><button data-go="shop">🛒 Obchod</button></div>
 <div class="mrow small"><button data-go="tasks">📋 Úkoly</button><button data-go="ladder">🏆 Žebříček</button></div>
 <button id="cloudbtn">☁️ Přihlásit a ukládat postup</button>
+<button data-go="social" id="msgbtn" aria-label="Zprávy">✉️</button>
 <button data-go="settings" id="gear" aria-label="Nastavení">⚙️</button></div>
 <div id="tasks" class="screen"><h1>Úkoly</h1>
 <div class="tabs"><button data-tk="d">Denní</button><button data-tk="w">Týdenní</button><button data-tk="a">Úspěchy</button></div>
@@ -284,6 +309,16 @@ body.joy:has(#game.on){overscroll-behavior:none}
 <div class="tabs" id="ltabs"></div>
 <div class="card wide"><b id="ltitle"></b><div id="llist"></div><small id="lnote"></small><button id="llogin">Přihlásit přes Google</button></div>
 <button data-go="menu">← Zpět</button></div>
+<div id="social" class="screen"><h1>Zprávy</h1>
+<div class="tabs"><button id="tnews">📢 Od hry</button><button id="tfr">👥 Přátelé</button></div>
+<div id="soff" class="card wide"><div id="sofftext"></div><button id="slogin">Přihlásit přes Google</button></div>
+<div id="snews"><div id="compose" class="card wide"><b>✍️ Zpráva všem hráčům</b><textarea id="ntext" maxlength="500" rows="3" placeholder="Co chceš hráčům napsat?" aria-label="Zpráva všem"></textarea><button id="nsend">Odeslat všem</button></div><div id="nlist"></div></div>
+<div id="sfr"><div class="card wide"><b>Tvůj kód</b><div id="mycode"></div><button id="codecopy">📋 Zkopírovat</button></div>
+<div class="card wide"><b>Přidat přítele</b><input id="fcode" maxlength="6" placeholder="Kód kamaráda" autocomplete="off" autocapitalize="characters" aria-label="Kód kamaráda"><button id="fadd">➕ Poslat žádost</button><div id="fmsg"></div></div>
+<div id="flist"></div><small class="snote">Zprávy se ukládají na server hry a správce hry k nim má přístup.</small></div>
+<button data-go="menu">← Zpět</button></div>
+<div id="chat" class="screen"><h1 id="cname"></h1><div id="msgs" class="card wide"></div><div id="cbar"><input id="cin" maxlength="300" placeholder="Napiš zprávu…" autocomplete="off" aria-label="Zpráva"><button id="csend">➤</button></div>
+<div class="tabs"><button id="cdel">Odebrat</button><button id="cblock">Zablokovat</button></div><button data-go="social">← Zpět</button></div>
 <div id="tutor" class="screen"><h1>Tutoriál</h1>
 <div class="card tut"><b>🐍 Ovládání</b>Šipkami, joystickem, tahem prstem, nebo oběma rukama (vyber v ⚙️ Nastavení). Had se nemůže otočit přímo zpátky.</div>
 <div class="card tut"><b>🗺️ Kampaň</b>Mise jdou po sobě. Splň úkol mise a odemkne se další. Každá desátá mise je boss.</div>
@@ -300,7 +335,7 @@ body.joy:has(#game.on){overscroll-behavior:none}
 <div class="card wide" id="mecard" style="cursor:pointer"><div class="row"><b id="mlvl"></b><span id="mwallet"></span></div><div class="mbar"><div id="mfill"></div></div><small id="mxp"></small></div>
 <div class="card wide"><b>Statistiky</b><div id="stats"></div></div>
 <div class="card wide"><b>Rekordy Free game</b><div id="mrecs"></div></div>
-<div class="card wide" id="acc"><b>☁️ Účet</b><div id="atxt"></div><button id="alogin">Přihlásit přes Google</button><button id="alogout">Odhlásit</button><small>Po přihlášení se k tvému Google účtu uloží jméno, e-mail a postup ve hře. Ostatní v žebříčku uvidí jen přezdívku, obrázek a rekordy.</small></div>
+<div class="card wide" id="acc"><b>☁️ Účet</b><div id="atxt"></div><button id="alogin">Přihlásit přes Google</button><button id="alogout">Odhlásit</button><small>Po přihlášení se k tvému Google účtu uloží jméno, e-mail a postup ve hře. Ostatní v žebříčku uvidí jen přezdívku, obrázek a rekordy. Zprávy s přáteli se ukládají na server.</small></div>
 <button id="mback">← Zpět</button></div>
 <div id="shop" class="screen"><h1>Obchod</h1>
 <div id="wallet2"></div>
@@ -329,7 +364,7 @@ body.joy:has(#game.on){overscroll-behavior:none}
 <input id="vol" type="range" min="0" max="100" step="5" aria-label="Hlasitost zvuků"></div>
 <button id="vib"></button>
 <div class="card" style="width:240px;box-sizing:border-box;text-align:center"><b>Ovládání</b><div style="display:flex;flex-direction:column;gap:10px;margin:10px 0 6px"><button id="cswipe">👆 Tahem</button><button id="cpad">🎮 Tlačítka</button><button id="cduo">🙌 Dvě ruce</button><button id="cjoy">🕹️ Joystick</button></div><small id="chint"></small></div>
-<small id="ver">Had · verze 1.2</small>
+<small id="ver">Had · verze 1.3</small>
 <button data-go="menu">← Zpět</button></div>
 <div id="freeset" class="screen"><h1>Free game</h1>
 <div id="diffs"></div>
@@ -1762,7 +1797,7 @@ document.getElementById('pyes').onclick=()=>{closePause();live=false;pausedAt=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&pause()){fromBar=false;showPause(false)}});
 addEventListener('keydown',e=>{if(e.key==='p'||e.key==='Escape'){if(pausedAt)resume();else if(pause())showPause(false)}});
 function reset(){live=false;pausedAt=0;closePause();hide();if(level<0)buildFree();initBoss();newRound();used={};item=null;mice=0;calms=0;sheds=0;gold=false;calmUntil=0;calmReady=0;shedReady=0;husk=[];heads=level<0||!prof.sk[0]?0:headStats(prof.sk[0]).saves;hud();clearTimeout(timer);cancelAnimationFrame(raf);won=false;snake=[[10,10],[9,10],[8,10],[7,10],[6,10],[5,10]];dir=[1,0];next=dir;food=[14,10];score=0;old=snake[snake.length-1];btn.textContent='Hrát';show();draw()}
-function go(id){for(const m of['avabox','album','rewards','confirm']){const e=document.getElementById(m);if(e)e.classList.remove('on')}if(id!=='game'&&realSk){prof.sk=realSk;realSk=null}all('.screen').forEach(c=>c.classList.toggle('on',c.id===id));if(id==='skins')level=-1;reset();if(id!=='game')paint(floor);if(id==='campaign')campaign();if(id==='shop')shop();if(id==='me')profile();if(id==='menu')drawAva();if(id!=='game')saveMe();updateDot();if(id==='freeset')mark();if(id==='tasks')renderTasks();if(id==='ladder')renderLadder();if(id==='skins')tab(false)}
+function go(id){for(const m of['avabox','album','rewards','confirm']){const e=document.getElementById(m);if(e)e.classList.remove('on')}if(id!=='game'&&realSk){prof.sk=realSk;realSk=null}all('.screen').forEach(c=>c.classList.toggle('on',c.id===id));if(id==='skins')level=-1;reset();if(id!=='game')paint(floor);if(id==='campaign')campaign();if(id==='shop')shop();if(id==='me')profile();if(id==='menu')drawAva();if(id!=='game')saveMe();updateDot();if(id==='freeset')mark();if(window.social)social.show(id);if(id==='tasks')renderTasks();if(id==='ladder')renderLadder();if(id==='skins')tab(false)}
 all('[data-go]').forEach(e=>e.onclick=()=>go(e.dataset.go));
 document.getElementById('free').onclick=()=>go('freeset');
 document.getElementById('fplay').onclick=()=>{test=false;level=-1;go('game');start()};
@@ -1957,11 +1992,112 @@ const FB={apiKey:'AIzaSyDzc20mau6ewY4oNml555nIXPiqTc_cQHQ',authDomain:'had-game-
   if(!web||auth||loading)return;loading=true;
   try{const[app,a,f]=await Promise.all([import(CDN+'app.js'),import(CDN+'auth.js'),import(CDN+'firestore.js')]);
    const x2=app.initializeApp(FB);fa=a;fs=f;db=f.getFirestore(x2);auth=a.getAuth(x2);provider=new a.GoogleAuthProvider();
-   a.onAuthStateChanged(auth,u=>{user=u;state='';view();redraw();if(u)sync()});say('')}
+   a.onAuthStateChanged(auth,u=>{user=u;state='';view();redraw();social.user();if(u)sync()});say('')}
   catch(e){say('Bez připojení k účtu.')}
   loading=false;
  }
  $('alogin').onclick=login;
+ // ---------- zprávy od hry, přátelé a chat ----------
+ {let tab='news',admin=false,news=[],pairs=[],openId=null,subs=[],msub=null,code='';
+  const on=id=>$(id).classList.contains('on'),
+   el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e},
+   when=t=>{const d=new Date(t);return d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')},
+   myName=()=>String(me.nick||'').trim().slice(0,16)||'Hráč',
+   other=p=>p.u[0]===user.uid?p.u[1]:p.u[0],
+   seenNews=()=>{try{return +localStorage.getItem('had-news')||0}catch(e){return 0}},
+   unread=p=>p.st==='ok'&&p.lastFrom&&p.lastFrom!==user.uid&&p.last>((p.seen||{})[user.uid]||0),
+   asked=p=>p.st==='req'&&p.from!==user.uid,
+   fail=e=>alert(e&&e.code==='permission-denied'?'Server to nepovolil. Zkontroluj pravidla ve Firebase.':'Nepovedlo se to. Zkontroluj internet.');
+  // kód hráče se spočítá z účtu, takže je na všech zařízeních stejný
+  const codeOf=uid=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let h=2166136261,o='';for(let i=0;i<6;i++){for(const c of uid+'#'+i){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}o+=A[(h>>>7)%A.length]}return o};
+  const newsNew=()=>news.length&&news[0].t>seenNews();
+  function dots(){
+   const n=!!(user&&newsNew()),f=!!(user&&pairs.some(p=>asked(p)||unread(p)));
+   $('tnews').classList.toggle('dot',n);$('tfr').classList.toggle('dot',f);document.querySelector('#menu [data-go="social"]').classList.toggle('dot',n||f);
+  }
+  function render(){
+   const ok=!!user&&!TEST;
+   $('soff').style.display=ok?'none':'flex';$('snews').style.display=ok&&tab==='news'?'':'none';$('sfr').style.display=ok&&tab==='fr'?'':'none';
+   $('tnews').classList.toggle('sel',tab==='news');$('tfr').classList.toggle('sel',tab==='fr');
+   $('sofftext').textContent=!web?'Zprávy fungují, jen když hru otevřeš z webové adresy.':TEST?'V testovací verzi zprávy nejsou.':'Přihlas se a uvidíš zprávy a přátele.';
+   $('slogin').style.display=web&&!TEST&&!user?'block':'none';
+   if(!ok)return dots();
+   if(on('social')&&tab==='news'&&news.length){try{localStorage.setItem('had-news',news[0].t)}catch(e){}}
+   $('compose').style.display=admin?'flex':'none';
+   const nl=$('nlist');nl.textContent='';
+   for(const n of news){const c=el('div','card wide news');c.append(el('div','',n.text),el('small','',when(n.t)));
+    if(admin){const b=el('button','','🗑️ Smazat');b.onclick=()=>{if(confirm('Smazat zprávu všem?'))fs.deleteDoc(fs.doc(db,'news',n.id)).catch(fail)};c.appendChild(b)}nl.appendChild(c)}
+   if(!news.length)nl.appendChild(el('div','card wide','Zatím žádné zprávy.'));
+   $('mycode').textContent=code;
+   const fl=$('flist');fl.textContent='';
+   const list=pairs.filter(p=>p.st!=='block'||p.by===user.uid).sort((a,b)=>asked(b)-asked(a)||(b.last||0)-(a.last||0));
+   for(const p of list){
+    const o=other(p),c=el('div','card wide'),row=el('div','fr-row'+(unread(p)?' dot':'')),ava=el('canvas');headAva(ava,(p.av||{})[o]||0);
+    const btn=(t,fn,cls)=>{const b=el('button',cls,t);b.onclick=fn;row.appendChild(b)},ref=fs.doc(db,'pairs',p.id);
+    row.append(ava,el('span','',(p.n||{})[o]||'Hráč'));
+    if(asked(p)){btn('✔',()=>fs.updateDoc(ref,{st:'ok'}).catch(fail));btn('✖',()=>fs.deleteDoc(ref).catch(fail))}
+    else if(p.st==='req'){row.appendChild(el('small','','čeká'));btn('✖',()=>fs.deleteDoc(ref).catch(fail))}
+    else if(p.st==='block')btn('Odblokovat',()=>fs.deleteDoc(ref).catch(fail));
+    else btn('💬 Chat',()=>{openId=p.id;go('chat')},'open');
+    c.appendChild(row);fl.appendChild(c)}
+   dots();
+  }
+  function stopChat(){if(msub){msub();msub=null}}
+  function chat(){
+   const p=pairs.find(q=>q.id===openId);if(!p||p.st!=='ok'){stopChat();openId=null;return go('social')}
+   $('cname').textContent=(p.n||{})[other(p)]||'Hráč';
+   const seen=()=>{const q=pairs.find(z=>z.id===openId);if(q&&unread(q))fs.updateDoc(fs.doc(db,'pairs',q.id),{['seen.'+user.uid]:Date.now()}).catch(()=>{})};
+   seen();
+   if(msub)return;
+   $('msgs').textContent='';
+   msub=fs.onSnapshot(fs.query(fs.collection(db,'pairs',p.id,'msg'),fs.orderBy('t','desc'),fs.limit(60)),snap=>{
+    const all=[];snap.forEach(d=>all.push(d.data()));const box=$('msgs');box.textContent='';
+    for(const m of all.reverse()){const d=el('div',m.from===user.uid?'me':'',m.text);d.appendChild(el('small','',when(m.t)));box.appendChild(d)}
+    if(!all.length)box.appendChild(el('small','','Zatím nic. Napiš první zprávu 👋'));
+    box.scrollTop=box.scrollHeight;seen()},fail);
+  }
+  async function send(){
+   const text=$('cin').value.trim().slice(0,300),p=pairs.find(q=>q.id===openId);if(!text||!p||!user)return;
+   $('cin').value='';const t=Date.now();
+   try{await fs.addDoc(fs.collection(db,'pairs',p.id,'msg'),{from:user.uid,text,t});
+    await fs.updateDoc(fs.doc(db,'pairs',p.id),{last:t,lastFrom:user.uid,['n.'+user.uid]:myName(),['av.'+user.uid]:me.ava||0})}
+   catch(e){$('cin').value=text;fail(e)}
+  }
+  async function addFriend(){
+   const c=$('fcode').value.trim().toUpperCase(),say2=t=>$('fmsg').textContent=t;if(!user||!c)return;
+   if(c===code)return say2('To je tvůj vlastní kód 🙂');
+   try{const s=await fs.getDoc(fs.doc(db,'codes',c));if(!s.exists())return say2('Takový kód neexistuje.');
+    const f=s.data(),u=[user.uid,f.uid].sort(),id=u.join('_'),old=pairs.find(p=>p.id===id);
+    if(old)return say2(old.st==='ok'?'Už jste přátelé.':asked(old)?'Už ti poslal žádost, potvrď ji níž.':old.st==='req'?'Žádost už čeká.':'Tohohle hráče přidat nejde.');
+    await fs.setDoc(fs.doc(db,'pairs',id),{u,from:user.uid,st:'req',n:{[user.uid]:myName(),[f.uid]:String(f.n)},av:{[user.uid]:me.ava||0,[f.uid]:f.a||0},last:Date.now()});
+    $('fcode').value='';say2('Žádost odeslána ✓')}
+   catch(e){say2(e&&e.code==='permission-denied'?'Tohohle hráče přidat nejde.':'Nepovedlo se to. Zkontroluj internet.')}
+  }
+  async function publishCode(){if(user&&!TEST)try{await fs.setDoc(fs.doc(db,'codes',code),{uid:user.uid,n:myName(),a:me.ava||0})}catch(e){}}
+  window.social={
+   user(){
+    subs.forEach(f=>f());subs=[];stopChat();news=[];pairs=[];admin=false;openId=null;code='';
+    if(user&&!TEST){
+     code=codeOf(user.uid);publishCode();
+     fs.getDoc(fs.doc(db,'admin','check')).then(()=>{admin=true;render()}).catch(()=>{});
+     subs.push(fs.onSnapshot(fs.query(fs.collection(db,'news'),fs.orderBy('t','desc'),fs.limit(20)),s=>{news=[];s.forEach(d=>news.push({id:d.id,...d.data()}));render()},()=>{}));
+     subs.push(fs.onSnapshot(fs.query(fs.collection(db,'pairs'),fs.where('u','array-contains',user.uid)),s=>{pairs=[];s.forEach(d=>pairs.push({id:d.id,...d.data()}));render();if(on('chat'))chat()},()=>{}));
+    }
+    render();if(on('chat'))go('social');
+   },
+   show(id){if(id!=='chat'){stopChat();openId=null}if(id==='social'){publishCode();render()}if(id==='chat')chat();if(id==='menu')dots()}
+  };
+  $('tnews').onclick=()=>{tab='news';render()};$('tfr').onclick=()=>{tab='fr';render()};
+  $('slogin').onclick=()=>login();
+  $('fadd').onclick=addFriend;$('csend').onclick=send;
+  $('cin').onkeydown=e=>{if(e.key==='Enter')send()};
+  $('codecopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(code).then(()=>$('codecopy').textContent='✔ Zkopírováno')};
+  $('nsend').onclick=async()=>{const text=$('ntext').value.trim();if(!text||!confirm('Odeslat všem hráčům?'))return;try{await fs.addDoc(fs.collection(db,'news'),{text,t:Date.now()});$('ntext').value=''}catch(e){fail(e)}};
+  const gone=(q,fn)=>{const p=pairs.find(z=>z.id===openId);if(p&&confirm(q))fn(fs.doc(db,'pairs',p.id)).then(()=>go('social')).catch(fail)};
+  $('cdel').onclick=()=>gone('Odebrat z přátel?',r=>fs.deleteDoc(r));
+  $('cblock').onclick=()=>gone('Zablokovat? Nebude ti moct psát ani poslat žádost.',r=>fs.updateDoc(r,{st:'block',by:user.uid}));
+  render();
+ }
  $('cloudbtn').onclick=()=>{go('me');$('acc').scrollIntoView();login()};
  $('alogout').onclick=async()=>{await push();await fa.signOut(auth)};
  document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});
