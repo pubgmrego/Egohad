@@ -98,7 +98,7 @@ button:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 rgba(0
 #ddesc{width:250px;text-align:center;font-size:14px;color:#cbd5e1;min-height:54px}
 #start{display:none!important}
 #again,#tomenu{margin:4px 0}
-#vol{width:100%;height:34px;margin:8px 0 0;accent-color:#16a34a;background:transparent}
+#vol,#mvol{width:100%;height:34px;margin:8px 0 0;accent-color:#16a34a;background:transparent}
 #menu>#mebtn{position:fixed;top:12px;right:12px;width:58px;height:58px;min-width:0;padding:0;border-radius:50%;overflow:hidden}
 #mebtn canvas{width:100%;height:100%;display:block}
 #me{gap:10px}
@@ -327,6 +327,17 @@ body.ny #menu>#cloudbtn{padding:8px 12px;font-size:14px}
 #wres{min-height:26px;font-size:19px;font-weight:700;color:#facc15;text-align:center;padding:0 10px}
 #wheel>#wspin{background:#16a34a;font-size:24px}
 #wheel small{color:#9ca3af;text-align:center;padding:0 12px}
+html,body{overscroll-behavior:none}
+/* menu je pevná stránka, nedá se posouvat */
+html:has(#menu.on),body:has(#menu.on){overflow:hidden;height:100%}
+body:has(#menu.on){box-sizing:border-box}
+#menu.on,body.ny #menu.on{height:calc(100dvh - 24px);min-height:0;overflow:hidden;touch-action:none}
+body #menu.on.tight{gap:6px;padding-top:62px}
+body #menu.tight h1{font-size:34px;margin:0}
+body.ny #menu.tight #nyear{font-size:40px}
+body #menu.tight>#bplay{font-size:24px;padding:10px}
+body #menu.tight .mrow button{padding:8px 4px;font-size:16px}
+body #menu.tight>#cloudbtn{padding:6px 10px;font-size:13px}
 </style>
 </head>
 <body>
@@ -411,7 +422,10 @@ body.ny #menu>#cloudbtn{padding:8px 12px;font-size:14px}
 <button id="wipe" style="font-size:15px;width:auto;background:#7f1d1d">Resetovat kampaň</button></div>
 <div id="settings" class="screen"><h1>Nastavení</h1>
 <div class="card" style="width:240px"><div class="row"><b id="vlabel"></b><b id="vpct"></b></div>
-<input id="vol" type="range" min="0" max="100" step="5" aria-label="Hlasitost zvuků"></div>
+<input id="vol" type="range" min="0" max="100" step="5" aria-label="Hlasitost zvuků">
+<div class="row" style="margin-top:12px"><b id="mlabel"></b><b id="mpct"></b></div>
+<input id="mvol" type="range" min="0" max="100" step="5" aria-label="Hlasitost hudby">
+<button id="mnext" style="width:100%;margin-top:10px;font-size:15px"></button></div>
 <button id="vib"></button>
 <div class="card" style="width:240px;box-sizing:border-box;text-align:center"><b>Ovládání</b><div style="display:flex;flex-direction:column;gap:10px;margin:10px 0 6px"><button id="cswipe">👆 Tahem</button><button id="cpad">🎮 Tlačítka</button><button id="cduo">🙌 Dvě ruce</button><button id="cjoy">🕹️ Joystick</button></div><small id="chint"></small></div>
 <small id="ver">Had · verze 1.8 (beta)</small>
@@ -1925,6 +1939,49 @@ const SOUNDS={
  block:()=>tone(1200,600,0,.2,'triangle',.2),
  boss:()=>{tone(110,100,0,.35,'sawtooth',.2);tone(110,80,.4,.6,'sawtooth',.2)}
 };
+let musicVol=40,mgain=null,mstep=0,mnext=0,mtimer=0;
+try{const v=LS.getItem('had-music');if(v!==null)musicVol=+v}catch(e){}
+const midi=n=>440*Math.pow(2,(n-69)/12);
+// pět skladeb po 8 taktech; čísla v melodii = tóny akordu (0 základ, 1 tercie, 2 kvinta, 3–5 o oktávu výš)
+// akord: [basový tón, dur 4 / moll 3]; wave = barva melodie, bass = v kterých osminách hraje bas
+const SONGS=[
+ {name:'Veselá louka',beat:.27,wave:'triangle',vol:.11,len:.42,bass:[0,4],off:1,chords:[[48,4],[45,3],[41,4],[43,4]],mel:['2.3.432.','3.4.3.23','0123210.','4.323...']},
+ {name:'Pohodička',beat:.38,wave:'sine',vol:.16,len:.9,bass:[0],off:0,chords:[[41,4],[40,3],[38,3],[36,4]],mel:['3...2.1.','..4.3...','1.2.3...','4..3..2.']},
+ {name:'Džungle',beat:.24,wave:'sine',vol:.17,len:.18,bass:[0,3,6],off:2,chords:[[45,3],[43,4],[41,4],[40,4]],mel:['0.03.21.','33.2.1.0','0.12.3.2','4.3.21..']},
+ {name:'Retro konzole',beat:.17,wave:'square',vol:.035,len:.15,bass:[0,2,4,6],off:0,chords:[[48,4],[43,4],[45,3],[41,4]],mel:['01230123','3.3.210.','23452345','5.4.3...']},
+ {name:'Silvestrovská oslava',beat:.21,wave:'triangle',vol:.12,len:.26,bass:[0,4],off:3,chords:[[43,4],[36,4],[38,4],[43,4]],mel:['3.45.43.','22.3.4..','5.4.3.21','3.3.3...']}];
+let song=Math.random()*SONGS.length|0;
+function nextSong(){song=(song+1)%SONGS.length;mstep=0;musName()}
+function musName(){const e=document.getElementById('mnext');if(e)e.textContent='⏭ '+SONGS[song].name}
+function note(f,t,len,type,vol){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(mgain);o.start(t);o.stop(t+len+.05)}
+function musicTick(){
+ if(!ac||ac.state!=='running')return;if(mnext<ac.currentTime)mnext=ac.currentTime+.05;
+ while(mnext<ac.currentTime+.4){
+  if(mstep>=128){nextSong();mnext+=.8}
+  const S=SONGS[song],i=mstep%64,q=i%8,bar=i>>3,[root,third]=S.chords[bar%4],tones=[0,third,7,12,12+third,19],
+   line=S.mel[(bar+(bar>3&&mstep>=64?1:0))%4],c=line[q];
+  if(c!=='.')note(midi(root+24+tones[+c]),mnext,S.len,S.wave,S.vol);
+  if(S.bass.includes(q))note(midi(root+(q===4?7:0)),mnext,S.beat*2.4,'sine',.2);
+  if(S.off===1&&q%2)note(midi(root+24+(q>>1)%2*7),mnext,.16,'sine',.045);
+  if(S.off===2&&q%2===0)note(2200+q*90,mnext,.04,'triangle',.025);
+  if(S.off===3&&q%4===2)for(const n of[0,third,7])note(midi(root+12+n),mnext,.18,'triangle',.04);
+  mnext+=S.beat;mstep++}
+}
+function music(){
+ if(!musicVol){clearInterval(mtimer);mtimer=0;if(mgain)mgain.gain.value=0;return}
+ try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=volume/100;master.connect(ac.destination)}
+  if(!mgain){mgain=ac.createGain();mgain.connect(ac.destination)}mgain.gain.value=musicVol/100*.7;
+  if(ac.state==='suspended'&&!document.hidden)ac.resume();if(!mtimer){mnext=0;mtimer=setInterval(musicTick,100)}}catch(e){}
+}
+// prohlížeč pustí zvuk až po prvním dotyku
+for(const ev of['pointerdown','pointerup','keydown'])document.addEventListener(ev,()=>{if(musicVol&&(!mtimer||ac.state!=='running'))music()},true);
+document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else ac.resume()});
+function musLabel(){const $=i=>document.getElementById(i);$('mvol').value=musicVol;$('mlabel').textContent='🎵 Hudba';$('mpct').textContent=musicVol+' %'}
+document.getElementById('mvol').oninput=e=>{musicVol=+e.target.value;save('had-music',musicVol);music();musLabel()};
+musLabel();
+document.getElementById('mnext').onclick=()=>{nextSong();if(ac)mnext=ac.currentTime+.1;music()};musName();
+function fitMenu(){const m=document.getElementById('menu');if(!m.classList.contains('on'))return;m.classList.remove('tight');if(m.scrollHeight>m.clientHeight+1)m.classList.add('tight');m.scrollTop=0}
+addEventListener('resize',fitMenu);
 function snd(n){if(!audio())return;played.push(n);if(played.length>50)played.shift();try{SOUNDS[n]()}catch(e){}}
 // telefon dovolí zvuk až po dotyku
 addEventListener('pointerdown',e=>{audio();const b=e.target.closest&&e.target.closest('button');if(b&&!b.closest('#pad,#mini'))snd('click')},true);
@@ -2079,7 +2136,7 @@ document.getElementById('testbtn').onclick=()=>{try{
   const put=(k,v)=>localStorage.setItem('test-'+k,v);
   put('had-prof',JSON.stringify({xp:4950,eggs:999,scales:999,claimed:100,paid:100,sk:[10,10,10,10],own:[0],floors:[0],own2:[0,1,2,3,13,14,15],floors2:[0,1,2,3,14,15,16],frames:[0,1,4,5]}));
   put('had-done','30');
-  for(const k of['had-me','had-free','had-volume','had-vibes','had-control','had-skin2','had-floor2']){const v=localStorage.getItem(k);if(v!==null)put(k,v)}
+  for(const k of['had-me','had-free','had-music','had-volume','had-vibes','had-control','had-skin2','had-floor2']){const v=localStorage.getItem(k);if(v!==null)put(k,v)}
  }
  localStorage.setItem('had-testmode',TEST?'0':'1');
  if((localStorage.getItem('had-testmode')==='1')!==TEST)location.reload();
@@ -2108,7 +2165,7 @@ document.getElementById('pyes').onclick=()=>{closePause();live=false;pausedAt=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&pause()){fromBar=false;showPause(false)}});
 addEventListener('keydown',e=>{if(e.key==='p'||e.key==='Escape'){if(pausedAt)resume();else if(pause())showPause(false)}});
 function reset(){live=false;pausedAt=0;closePause();hide();if(level<0)buildFree();initBoss();newRound();used={};item=null;mice=0;calms=0;sheds=0;gold=false;calmUntil=0;calmReady=0;shedReady=0;husk=[];heads=level<0||!prof.sk[0]?0:headStats(prof.sk[0]).saves;hud();clearTimeout(timer);cancelAnimationFrame(raf);won=false;snake=[[10,10],[9,10],[8,10],[7,10],[6,10],[5,10]];dir=[1,0];next=dir;food=[14,10];score=0;old=snake[snake.length-1];btn.textContent='Hrát';show();draw()}
-function go(id){if(id!=='game')daily=null;for(const m of['avabox','album','rewards','confirm']){const e=document.getElementById(m);if(e)e.classList.remove('on')}if(id!=='game'&&realSk){prof.sk=realSk;realSk=null}all('.screen').forEach(c=>c.classList.toggle('on',c.id===id));if(id==='skins')level=-1;reset();if(id!=='game')paint(floor);if(id==='campaign')campaign();if(id==='shop')shop();if(id==='me')profile();if(id==='menu')drawAva();if(id==='wheel')wheelShow();if(id==='menu')nyMenu();if((id==='menu'||id==='wheel')&&window.board)board.winner();if(id!=='game')saveMe();updateDot();if(id==='freeset')mark();if(id==='dailyset')renderDaily();if(window.social)social.show(id);if(id==='tasks')renderTasks();if(id==='ladder')renderLadder();if(id==='skins')tab(false)}
+function go(id){if(id!=='game')daily=null;for(const m of['avabox','album','rewards','confirm']){const e=document.getElementById(m);if(e)e.classList.remove('on')}if(id!=='game'&&realSk){prof.sk=realSk;realSk=null}all('.screen').forEach(c=>c.classList.toggle('on',c.id===id));if(id==='skins')level=-1;reset();if(id!=='game')paint(floor);if(id==='campaign')campaign();if(id==='shop')shop();if(id==='me')profile();if(id==='menu')drawAva();if(id==='wheel')wheelShow();if(id==='menu'){fitMenu();nyMenu()}if((id==='menu'||id==='wheel')&&window.board)board.winner();if(id!=='game')saveMe();updateDot();if(id==='freeset')mark();if(id==='dailyset')renderDaily();if(window.social)social.show(id);if(id==='tasks')renderTasks();if(id==='ladder')renderLadder();if(id==='skins')tab(false)}
 all('[data-go]').forEach(e=>e.onclick=()=>go(e.dataset.go));
 document.getElementById('free').onclick=()=>go('freeset');
 document.getElementById('dplay').onclick=()=>{daily=todayKey();test=false;level=-1;go('game');start()};
@@ -2563,7 +2620,7 @@ setInterval(()=>{if(document.getElementById('wheel').classList.contains('on'))wh
 addEventListener('resize',nyMenu);
 // účet a přihlašovací tlačítko se ukážou až chvíli po startu, výzdoba se pak přizpůsobí
 setTimeout(nyMenu,1500);if(document.fonts)document.fonts.ready.then(nyMenu);
-snake=[[10,10],[9,10],[8,10],[7,10],[6,10],[5,10]];food=[14,10];score=0;old=snake[snake.length-1];show();draw();drawAva();updateDot();nyMenu();
+snake=[[10,10],[9,10],[8,10],[7,10],[6,10],[5,10]];food=[14,10];score=0;old=snake[snake.length-1];show();draw();drawAva();updateDot();fitMenu();nyMenu();setTimeout(()=>{fitMenu();nyMenu()},1400);
 </script>
 </body>
 </html>
