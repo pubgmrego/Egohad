@@ -135,7 +135,7 @@ body.testing #testnote{display:block}
 #chint{display:block;margin-top:10px;color:#9ca3af}
 body.swipe #pad{display:none}
 body.swipe:has(#game.on){touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
-body.swipe #game.on{touch-action:none;min-height:calc(100vh - 24px)}
+body.swipe #game.on{touch-action:none;min-height:calc(100vh - 24px);min-height:calc(100dvh - 24px)}
 #testgrid,#testlabel{display:none!important}
 #mhead{font-size:15px;color:#cbd5e1}
 #map{width:min(94vw,420px);height:230px;overflow-x:auto;overflow-y:hidden;border-radius:18px;flex:none;-webkit-overflow-scrolling:touch;border:2px solid rgba(255,255,255,.15)}
@@ -263,8 +263,8 @@ button.fr6::before{content:'★';position:absolute;left:50%;bottom:-10px;transfo
 #pad button{touch-action:manipulation;user-select:none;-webkit-user-select:none}
 body.duo #pad{width:100%;max-width:520px;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:72px 72px;gap:10px 8px}
 body.duo #pad span{display:none}
-body.duo #game.on{min-height:calc(100vh - 24px)}
-body.duo #pad{margin-top:auto}
+body.duo #pad{margin-top:4px}
+body.duo:has(#game.on){overscroll-behavior:none}
 body.duo #pad button{min-width:0;padding:0;font-size:32px}
 body.duo #pad [data-d="-1,0"]{grid-area:1/1/3/2}
 body.duo #pad [data-d="1,0"]{grid-area:1/3/3/4}
@@ -275,8 +275,7 @@ body.duo #pad [data-d="0,1"]{grid-area:2/2}
 #joy i{position:absolute;left:50%;top:50%;margin:-11px;width:22px;height:22px;line-height:22px;text-align:center;font-style:normal;color:#6b7280;font-size:15px}
 #joy i:nth-child(1){transform:translateY(-72px)}#joy i:nth-child(2){transform:translateX(72px)}#joy i:nth-child(3){transform:translateY(72px)}#joy i:nth-child(4){transform:translateX(-72px)}
 body.joy #pad{display:none}
-body.joy #joy{display:block;margin:auto 0 14px}
-body.joy #game.on{min-height:calc(100vh - 24px)}
+body.joy #joy{display:block;margin:8px 0 14px}
 body.joy:has(#game.on){overscroll-behavior:none}
 @media (max-height:700px){#joy{width:128px;height:128px}#joy b{left:36px;top:36px;width:56px;height:56px}#joy i:nth-child(1){transform:translateY(-49px)}#joy i:nth-child(2){transform:translateX(49px)}#joy i:nth-child(3){transform:translateY(49px)}#joy i:nth-child(4){transform:translateX(-49px)}body.joy #joy{margin-bottom:2px}}
 #ver{color:#6b7280;font-size:13px}
@@ -300,7 +299,7 @@ body.joy:has(#game.on){overscroll-behavior:none}
 <div class="mrow small"><button data-go="tasks">📋 Úkoly</button><button data-go="ladder">🏆 Žebříček</button></div>
 <button id="cloudbtn">☁️ Přihlásit a ukládat postup</button>
 <button data-go="social" id="msgbtn" aria-label="Zprávy">✉️</button>
-<small id="vcorner">verze 1.4 (beta)</small>
+<small id="vcorner">verze 1.5 (beta)</small>
 <button data-go="settings" id="gear" aria-label="Nastavení">⚙️</button></div>
 <div id="tasks" class="screen"><h1>Úkoly</h1>
 <div class="tabs"><button data-tk="d">Denní</button><button data-tk="w">Týdenní</button><button data-tk="a">Úspěchy</button></div>
@@ -366,7 +365,7 @@ body.joy:has(#game.on){overscroll-behavior:none}
 <input id="vol" type="range" min="0" max="100" step="5" aria-label="Hlasitost zvuků"></div>
 <button id="vib"></button>
 <div class="card" style="width:240px;box-sizing:border-box;text-align:center"><b>Ovládání</b><div style="display:flex;flex-direction:column;gap:10px;margin:10px 0 6px"><button id="cswipe">👆 Tahem</button><button id="cpad">🎮 Tlačítka</button><button id="cduo">🙌 Dvě ruce</button><button id="cjoy">🕹️ Joystick</button></div><small id="chint"></small></div>
-<small id="ver">Had · verze 1.4 (beta)</small>
+<small id="ver">Had · verze 1.5 (beta)</small>
 <button data-go="menu">← Zpět</button></div>
 <div id="freeset" class="screen"><h1>Free game</h1>
 <div id="diffs"></div>
