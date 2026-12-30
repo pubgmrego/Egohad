@@ -444,7 +444,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',sta
 <button id="cloudbtn">☁️ Přihlásit a ukládat postup</button>
 <button data-go="wheel" id="wheelbtn" aria-label="Kolo štěstí">🎡</button>
 <button data-go="social" id="msgbtn" aria-label="Zprávy">✉️</button>
-<button id="vcorner">verze 1.16 (beta) · co je nového</button>
+<button id="vcorner">verze 1.17 (beta) · co je nového</button>
 <button id="updbtn"></button>
 <button data-go="settings" id="gear" aria-label="Nastavení">⚙️</button></div>
 <div id="tasks" class="screen"><h1>Úkoly</h1>
@@ -524,7 +524,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',sta
 <div class="card" style="width:240px;box-sizing:border-box;text-align:center"><b>Ovládání</b><div style="display:flex;flex-direction:column;gap:10px;margin:10px 0 6px"><button id="cswipe">👆 Tahem</button><button id="cpad">🎮 Tlačítka</button><button id="cduo">🙌 Dvě ruce</button><button id="cjoy">🕹️ Joystick</button></div><small id="chint"></small></div>
 <button id="notesbtn">📰 Co je nového</button>
 <button data-go="privacy">🔒 Soukromí</button>
-<small id="ver">Had · verze 1.16 (beta)</small>
+<small id="ver">Had · verze 1.17 (beta)</small>
 <button data-go="menu">← Zpět</button></div>
 <div id="privacy" class="screen"><h1>Soukromí</h1>
 <div class="card wide" style="max-height:62vh;overflow-y:auto;text-align:left;font-size:14px;line-height:1.45;overscroll-behavior:contain">
@@ -713,7 +713,7 @@ const GROUPS=[block(4,4),block(14,14),block(14,4),block(4,14),range(8,11,i=>[i,2
 const stones=n=>GROUPS.slice(0,n).flat();
 const LEVELS=[
 ...[[5,1.15,true,0],[6,1.1,true,2],[7,1.05,true,4],[7,1.05,false,5],[8,1,true,6],[9,1,true,7],
-[9,1,false,8,3],[10,.95,true,9,3],[12,.9,false,10,2]].map(([goal,slow,wrap,g,run])=>({goal,slow,wrap,run,rocks:stones(g)})),
+[9,1,false,8,3],[10,.95,true,9,3],[12,.9,true,10,2]].map(([goal,slow,wrap,g,run])=>({goal,slow,wrap,run,rocks:stones(g)})),
 {goal:14,slow:.95,wrap:true,boss:'hedgehog',rocks:[...block(4,4),...block(14,4),...block(4,14),...block(14,14)]},
 ...[[8,.95,true,[...block(5,5),...block(13,13)]],
 [9,.95,true,[...range(3,8,i=>[i,4]),...range(11,16,i=>[i,16])]],
@@ -881,7 +881,17 @@ function fxDraw(){
  name.textContent=fx?FX[fx.type]:'';name.style.display=fx?'block':'none';
  if(fx){const r=cv.getBoundingClientRect();name.style.top=(r.top+10)+'px'}
 }
-const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+// čas ze serveru, ať posunutí hodin v telefonu neotevře novou výzvu, kolo ani úkoly
+let hbase=0,hperf=0,hlast=0;
+const hweb=/^https?:/.test(location.protocol);
+try{hlast=+localStorage.getItem('had-clock')||0}catch(e){}
+function hnow(){return !hweb?Date.now():hbase?hbase+(performance.now()-hperf):hlast||Date.now()}
+const hready=()=>!hweb||!!hbase;
+function hkeep(){if(hbase)try{localStorage.setItem('had-clock',Math.floor(hnow()))}catch(e){}}
+async function hsync(){if(!hweb)return;try{const a=performance.now(),r=await fetch(location.pathname+'?t='+Math.random(),{method:'HEAD',cache:'no-store'}),t=Date.parse(r.headers.get('date'));if(!t)return;
+ hperf=(a+performance.now())/2;hbase=t+(+r.headers.get('age')||0)*1000;hkeep();try{window.syncTasks&&syncTasks();updateDot()}catch(e){}}catch(e){}}
+setTimeout(hsync,0);setInterval(hkeep,15000);document.addEventListener('visibilitychange',()=>{document.hidden?hkeep():hsync()});
+const todayKey=()=>{const d=new Date(hnow());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function seeded(text){let a=2166136261;for(const c of text){a^=c.charCodeAt(0);a=Math.imul(a,16777619)}
  return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const TWISTS=[{name:'⚡ Rychlé tempo',ms:122},{name:'🐭 Utíkající myši',run:3},{name:'✨ Zlatá horečka',gold:.4},{name:'🕳️ Tekutý písek a bláto',patches:3}];
@@ -897,7 +907,7 @@ function buildDaily(){
 }
 const dayBest=k=>me.daily&&me.daily.d===k?me.daily.best:0;
 function renderDaily(){
- const $=i=>document.getElementById(i),k=todayKey(),m=dailyMap(k),d=new Date(),run=k+Math.random();
+ const $=i=>document.getElementById(i),k=todayKey(),m=dailyMap(k),d=new Date(hnow()),run=k+Math.random();
  $('dinfo').innerHTML='<b>'+d.getDate()+'. '+(d.getMonth()+1)+'. · '+m.T.name+'</b><br>Mapa: '+FLOORS[m.floor][0]+' · '+(m.wrap?'zdmi projdeš':'zdí neprojdeš')+'<br>60 vteřin, na mapě je spousta myší.<br>🐭 1 bod · zlatá 2 · ☣ nakažená 3 body, ale s překvapením 🤪<br>Dnes tvůj nejlepší: <b>'+dayBest(k)+'</b><br><small>'+(me.daily&&me.daily.d===k&&me.daily.paid?'✔ Dnešní odměna vybraná':'Odměna: 🥚 1 a  20 za aspoň 15 bodů')+' · nová mapa o půlnoci<br>🏆 Vítěz dne dostane 🎡 zatočení navíc</small>';
  const box=$('dlist'),note=t=>$('dnote').textContent=t,st=window.board?board.state():'web';box.textContent='';renderDaily.run=run;
  if(st==='web')return note('Žebříček funguje, jen když hru otevřeš z webové adresy.');
@@ -2366,9 +2376,9 @@ const saveTk=()=>save('had-tasks',JSON.stringify(tk));
 const snap=()=>({mice:me.mice||0,gold:me.gold||0,wins:me.wins||0,fp:me.fp||0,games:me.games||0});
 const dayKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 // denní se obnovují o půlnoci, týdenní v pondělí
-window.syncTasks=()=>{const now=new Date(),mon=new Date(now);mon.setDate(now.getDate()-(now.getDay()+6)%7);
+window.syncTasks=()=>{const now=new Date(hnow()),mon=new Date(now);mon.setDate(now.getDate()-(now.getDay()+6)%7);
  let changed=false;tk.a=tk.a||[];
- for(const[k,key]of[['d',dayKey(now)],['w',dayKey(mon)]])if(!tk[k]||tk[k].key!==key){tk[k]={key,base:snap(),got:[]};changed=true}
+ for(const[k,key]of[['d',dayKey(now)],['w',dayKey(mon)]])if(!tk[k]||tk[k].key!==key&&hready()){tk[k]={key,base:snap(),got:[]};changed=true}
  if(changed)saveTk()};
 const starSum=()=>Object.values(stars).reduce((a,b)=>a+b,0);
 const beat=n=>prof.own2.includes(n)||prof.newS.includes(n)?1:0;
@@ -2471,7 +2481,7 @@ const FB={apiKey:'AIzaSyDzc20mau6ewY4oNml555nIXPiqTc_cQHQ',authDomain:'had-game-
  async function publish(){
   if(!user||TEST||frozen)return;const e=entry(),key=user.uid+JSON.stringify(e);
   if(key===sent||!(e.s0||e.s1||e.s2||e.s3||e.st))return;sent=key;
-  try{await fs.setDoc(fs.doc(db,'board',user.uid),{...e,t:Date.now()})}catch(x){sent=''}
+  try{await fs.setDoc(fs.doc(db,'board',user.uid),{...e,t:Math.floor(hnow())})}catch(x){sent=''}
  }
  let winBusy=false;
  window.board={
@@ -2480,7 +2490,7 @@ const FB={apiKey:'AIzaSyDzc20mau6ewY4oNml555nIXPiqTc_cQHQ',authDomain:'had-game-
   async winner(){
    if(!user||TEST||frozen||winBusy||live)return;winBusy=true;
    try{let won=0;
-    for(let back=3;back>=1;back--){const d=new Date();d.setDate(d.getDate()-back);const day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    for(let back=3;back>=1;back--){const d=new Date(hnow());d.setDate(d.getDate()-back);const day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
      if(prof.wheel&&prof.wheel.checked>=day)continue;
      const snap=await fs.getDocs(fs.query(fs.collection(db,'daily',day,'scores'),fs.orderBy('s','desc'),fs.limit(20))),list=[];snap.forEach(x=>list.push({id:x.id,...x.data()}));
      // při shodě vyhrává ten, kdo výsledek zahrál dřív; aspoň dva hráči, ať to není zadarmo
@@ -2497,7 +2507,7 @@ const FB={apiKey:'AIzaSyDzc20mau6ewY4oNml555nIXPiqTc_cQHQ',authDomain:'had-game-
   async daily(day){
    const col=fs.collection(db,'daily',day,'scores'),mine=Math.min(500,dayBest(day));
    if(mine>0){const ref2=fs.doc(db,'daily',day,'scores',user.uid),e=entry();
-    try{const s=await fs.getDoc(ref2);if(!s.exists()||s.data().s<mine||s.data().n!==e.n)await fs.setDoc(ref2,{n:e.n,a:e.a,s:Math.max(mine,s.exists()?s.data().s:0),t:Date.now()})}catch(x){if(x.code==='permission-denied')throw x}}
+    try{const s=await fs.getDoc(ref2);if(!s.exists()||s.data().s<mine||s.data().n!==e.n)await fs.setDoc(ref2,{n:e.n,a:e.a,s:Math.max(mine,s.exists()?s.data().s:0),t:Math.floor(hnow())})}catch(x){if(x.code==='permission-denied')throw x}}
    const snap=await fs.getDocs(fs.query(col,fs.orderBy('s','desc'),fs.limit(20))),list=[];
    snap.forEach(d=>{const x=d.data();list.push({n:String(x.n),v:x.s,me:d.id===user.uid})});return list;
   },
@@ -2579,7 +2589,8 @@ const FB={apiKey:'AIzaSyDzc20mau6ewY4oNml555nIXPiqTc_cQHQ',authDomain:'had-game-
    // denní výzva existuje od konce prosince 2026
    for(let d=new Date(2026,11,28),end=Date.now()+864e5;+d<=end;d.setDate(d.getDate()+1))
     await mine(fs.doc(db,'daily',d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),'scores',uid));
-   await mine(fs.doc(db,'codes',codeOfUid(uid)));await mine(fs.doc(db,'board',uid));
+   await mine(fs.doc(db,'codes',codeOfUid(uid)));
+   try{const m=await fs.getDoc(fs.doc(db,'mycode',uid));if(m.exists()){await mine(fs.doc(db,'codes',m.data().code));await del(fs.doc(db,'mycode',uid))}}catch(e){}await mine(fs.doc(db,'board',uid));
    // účet se ruší až nakonec a jen když se data opravdu smazala
    if(!failed)await mine(ref());
    if(!failed)try{await fa.deleteUser(u)}catch(e){failed++}
@@ -2660,17 +2671,21 @@ const FB={apiKey:'AIzaSyDzc20mau6ewY4oNml555nIXPiqTc_cQHQ',authDomain:'had-game-
    try{const s=await fs.getDoc(fs.doc(db,'codes',c));if(!s.exists())return say2('Takový kód neexistuje.');
     const f=s.data(),u=[user.uid,f.uid].sort(),id=u.join('_'),old=pairs.find(p=>p.id===id);
     if(old)return say2(old.st==='ok'?'Už jste přátelé.':asked(old)?'Už ti poslal žádost, potvrď ji níž.':old.st==='req'?'Žádost už čeká.':'Tohohle hráče přidat nejde.');
-    await fs.setDoc(fs.doc(db,'pairs',id),{u,from:user.uid,st:'req',n:{[user.uid]:myName(),[f.uid]:String(f.n)},av:{[user.uid]:me.ava||0,[f.uid]:f.a||0},last:Date.now()});
+    await fs.setDoc(fs.doc(db,'pairs',id),{u,code:c,from:user.uid,st:'req',n:{[user.uid]:myName(),[f.uid]:String(f.n)},av:{[user.uid]:me.ava||0,[f.uid]:f.a||0},last:Date.now()});
     $('fcode').value='';say2('Žádost odeslána ✓')}
    catch(e){say2(e&&e.code==='permission-denied'?'Tohohle hráče přidat nejde.':'Nepovedlo se to. Zkontroluj internet.')}
   }
-  async function publishCode(){if(user&&!TEST)try{await fs.setDoc(fs.doc(db,'codes',code),{uid:user.uid,n:myName(),a:me.ava||0})}catch(e){}}
+  async function myCode(){const uid=user.uid,ref=fs.doc(db,'mycode',uid);
+   try{const s=await fs.getDoc(ref);let c=s.exists()&&s.data().code;
+    if(!c){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';c=[...crypto.getRandomValues(new Uint32Array(6))].map(v=>A[v%A.length]).join('');await fs.setDoc(ref,{code:c});try{await fs.deleteDoc(fs.doc(db,'codes',codeOfUid(uid)))}catch(e){}}
+    return c}catch(e){return codeOfUid(uid)}}
+  async function publishCode(){if(user&&code&&!TEST)try{await fs.setDoc(fs.doc(db,'codes',code),{uid:user.uid,n:myName(),a:me.ava||0})}catch(e){}}
   window.social={
    user(){
     subs.forEach(f=>f());subs=[];stopChat();news=[];pairs=[];admin=false;openId=null;code='';
     if(!user)testAdmin.set(false);
     if(user&&!TEST){
-     code=codeOf(user.uid);publishCode();
+     const uid=user.uid;myCode().then(c=>{if(user&&user.uid===uid){code=c;publishCode();render()}});
      fs.getDoc(fs.doc(db,'admin','check')).then(()=>{admin=true;testAdmin.set(true);render()}).catch(e=>{if(e&&e.code==='permission-denied')testAdmin.set(false)});
      subs.push(fs.onSnapshot(fs.query(fs.collection(db,'news'),fs.orderBy('t','desc'),fs.limit(20)),s=>{news=[];s.forEach(d=>news.push({id:d.id,...d.data()}));render()},()=>{}));
      subs.push(fs.onSnapshot(fs.query(fs.collection(db,'pairs'),fs.where('u','array-contains',user.uid)),s=>{pairs=[];s.forEach(d=>pairs.push({id:d.id,...d.data()}));render();if(on('chat'))chat()},()=>{}));
@@ -2727,11 +2742,11 @@ addEventListener('pointermove',e=>{if(!swipe)return;const a=e.clientX-swipe[0],b
  Math.abs(a)>Math.abs(b)?turn(Math.sign(a),0):turn(0,Math.sign(b));swipe=[e.clientX,e.clientY]});
 addEventListener('pointerup',()=>swipe=null);addEventListener('pointercancel',()=>swipe=null);
 // ---------- Silvestr 2027 a kolo štěstí ----------
-const NY_END=new Date(2027,0,7).getTime(),MIDNIGHT=new Date(2027,0,1).getTime(),nyOn=()=>Date.now()<NY_END;
-const dayNum=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/864e5)};
+const NY_END=new Date(2027,0,7).getTime(),MIDNIGHT=new Date(2027,0,1).getTime(),nyOn=()=>hnow()<NY_END;
+const dayNum=()=>{const d=new Date(hnow());return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/864e5)};
 const dayReady=()=>!prof.wheel||dayNum()>prof.wheel.d,freeSpins=()=>prof.wheel&&prof.wheel.free||0;
 const wheelReady=()=>TEST||dayReady()||freeSpins()>0;
-const toMidnight=()=>{const d=new Date(),m=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1),s=Math.ceil((m-d)/60000);return Math.floor(s/60)+' h '+s%60+' min'};
+const toMidnight=()=>{const d=new Date(hnow()),m=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1),s=Math.ceil((m-d)/60000);return Math.floor(s/60)+' h '+s%60+' min'};
 const ownsNY=()=>prof.own2.includes(NY.skin);
 // 40 stejně velkých políček = každé má stejnou šanci 2,5 %
 const PRIZES=(()=>{const P=(k,v)=>({k,v}),list=[...[8,8,8,8,8,15,15,15,15,30,30,100].map(v=>P('z',v)),...[1,1,1,1,1,1,2,2,2,5].map(v=>P('e',v)),...[20,20,20,20,20,20,20,50,50,50,50,50,100,100,200].map(v=>P('x',v))],
@@ -2801,28 +2816,29 @@ function nyArt(t=0){
 }
 // po půlnoci bouchá ohňostroj
 function nyFire(t){
- if(!nyOn()||Date.now()<MIDNIGHT||!document.getElementById('menu').classList.contains('on')){nyRaf=0;nyBursts=[];return}
+ if(!nyOn()||hnow()<MIDNIGHT||!document.getElementById('menu').classList.contains('on')){nyRaf=0;nyBursts=[];return}
  if(t-nyLast>50){nyLast=t;if(Math.random()<.08)nyBursts.push({t,x:.1+Math.random()*.8,y:.08+Math.random()*.5,c:['#f472b6','#facc15','#38bdf8','#4ade80','#fff'][Math.random()*5|0]});nyBursts=nyBursts.filter(b=>t-b.t<1400);nyArt(t)}
  nyRaf=requestAnimationFrame(nyFire);
 }
 function nyCount(){
- const e=document.getElementById('nycount'),s=Math.ceil((MIDNIGHT-Date.now())/1000);
+ const e=document.getElementById('nycount'),s=Math.ceil((MIDNIGHT-hnow())/1000);
  e.textContent=s<=0?'🥂 Šťastný nový rok 2027!':'⏳ do půlnoci '+(s>=86400?Math.floor(s/86400)+' d '+Math.floor(s%86400/3600)+' h':s>=3600?Math.floor(s/3600)+' h '+Math.floor(s%3600/60)+' min':s>=60?Math.floor(s/60)+' min '+s%60+' s':s+' s');
 }
 function nyMenu(){
  document.body.classList.toggle('ny',nyOn());
  if(!nyOn()||!document.getElementById('menu').classList.contains('on'))return;
- nyCount();requestAnimationFrame(()=>{nyArt();if(!nyRaf&&Date.now()>=MIDNIGHT)nyRaf=requestAnimationFrame(nyFire)});
+ nyCount();requestAnimationFrame(()=>{nyArt();if(!nyRaf&&hnow()>=MIDNIGHT)nyRaf=requestAnimationFrame(nyFire)});
 }
-setInterval(()=>{if(document.getElementById('wheel').classList.contains('on'))wheelInfo();if(!document.getElementById('menu').classList.contains('on'))return;if(nyOn()){nyCount();if(!nyRaf&&Date.now()>=MIDNIGHT)nyRaf=requestAnimationFrame(nyFire)}else document.body.classList.remove('ny')},1000);
+setInterval(()=>{if(document.getElementById('wheel').classList.contains('on'))wheelInfo();if(!document.getElementById('menu').classList.contains('on'))return;if(nyOn()){nyCount();if(!nyRaf&&hnow()>=MIDNIGHT)nyRaf=requestAnimationFrame(nyFire)}else document.body.classList.remove('ny')},1000);
 addEventListener('resize',nyMenu);
 // účet a přihlašovací tlačítko se ukážou až chvíli po startu, výzdoba se pak přizpůsobí
 setTimeout(nyMenu,1500);if(document.fonts)document.fonts.ready.then(nyMenu);
 // ---------- co je nového a aktualizace ----------
 // při každé nové verzi: zvednout VERSION a přidat záznam na začátek NOTES
-const VERSION='1.16';
+const VERSION='1.17';
 const NOTES=[
-{v:'1.16',date:'30. 12. 2026',added:['🔄 Reset hry najdeš v profilu'],changed:['Reset smaže celý postup, rekordy Free game zůstanou','Pauza v záchranné minihře už neobnoví čas']},
+{v:'1.17',date:'30. 12. 2026',added:[],changed:['Mise 9: zdmi se dá projít','🔒 Máš nový kód kamaráda a žádost bez něj poslat nejde','🔒 Přísnější kontrola žebříčků','🕒 Výzva, kolo a úkoly se řídí časem ze serveru']},
+ {v:'1.16',date:'30. 12. 2026',added:['🔄 Reset hry najdeš v profilu'],changed:['Reset smaže celý postup, rekordy Free game zůstanou','Pauza v záchranné minihře už neobnoví čas']},
  {v:'1.15',date:'30. 12. 2026',added:['🐍 Nové logo hada (na Silvestra s čepičkou)'],changed:['🎨 Vlastní ikony místo emotikonů']},
  {v:'1.14',date:'30. 12. 2026',added:['🔥 Série dní v denní výzvě s odměnou každý 7. den'],changed:['Tlačítko Zpět v telefonu už hru nezavírá','Nováček začíná rovnou misí 1','Na šířku hra poprosí o otočení telefonu']},
  {v:'1.13',date:'30. 12. 2026',added:['🔓 Nováčkům se hra odemyká postupně'],changed:['📅 Denní výzva je na hlavní ploše']},
