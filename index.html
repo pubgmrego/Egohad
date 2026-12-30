@@ -460,7 +460,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',sta
 <button id="cloudbtn">☁️ Přihlásit a ukládat postup</button>
 <button data-go="wheel" id="wheelbtn" aria-label="Kolo štěstí">🎡</button>
 <button data-go="social" id="msgbtn" aria-label="Zprávy">✉️</button>
-<button id="vcorner">verze 1.21 (beta) · co je nového</button>
+<button id="vcorner">verze 1.22 (beta) · co je nového</button>
 <button id="updbtn"></button>
 <button data-go="settings" id="gear" aria-label="Nastavení">⚙️</button></div>
 <div id="tasks" class="screen"><h1>Úkoly</h1>
@@ -542,7 +542,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',sta
 <button id="defbtn">↺ Výchozí nastavení</button>
 <button id="notesbtn">📰 Co je nového</button>
 <button data-go="privacy">🔒 Soukromí</button>
-<small id="ver">Had · verze 1.21 (beta)</small>
+<small id="ver">Had · verze 1.22 (beta)</small>
 <button data-go="menu">← Zpět</button></div>
 <div id="privacy" class="screen"><h1>Soukromí</h1>
 <div class="card wide" style="max-height:62vh;overflow-y:auto;text-align:left;font-size:14px;line-height:1.45;overscroll-behavior:contain">
@@ -892,7 +892,7 @@ const fxOn=t=>!!fx&&fx.type===t;
 function fillDaily(){
  const L=LEVELS[-1],R=dailyRng,taken=c=>[...snake,...L.rocks,...dm.map(m=>m.p)].some(p=>same(p,c))||Math.abs(c[0]-snake[0][0])+Math.abs(c[1]-snake[0][1])<4;
  for(const[ill,want]of[[false,5],[true,2]])while(dm.filter(m=>m.sick===ill).length<want){let c,t=0;do{c=[R()*N|0,R()*N|0]}while(taken(c)&&++t<300);if(t>=300)return;
-  dm.push({p:c,sick:ill,gold:!ill&&R()<L.goldP,r:{from:null,to:null,at:0,ms:1,goal:null,face:1}})}
+  dm.push({p:c,sick:ill,gold:!ill&&R()<L.goldP,until:clock+6000,move:!ill&&(L.allRun||dm.filter(m=>m.move).length<(R()<.5?2:3)),r:{from:null,to:null,at:0,ms:1,goal:null,face:1}})}
 }
 function eatDaily(k){
  const m=dm.splice(k,1)[0];
@@ -903,12 +903,12 @@ function eatDaily(k){
 // utíkající myši: každá se hýbe zvlášť stejnou chytrostí jako v kampani
 function scurryDaily(){
  const f=food,r=runner,t=runTick;
- for(const m of dm){if(m.sick)continue;food=m.p;runner=m.r;runTick=t;scurry();m.p=food;m.r=runner}
+ for(const m of dm){if(m.gold&&clock>=m.until)m.gold=false;if(!m.move)continue;food=m.p;runner=m.r;runTick=t;scurry();m.p=food;m.r=runner}
  food=f;runner=r;runTick=t+1;
 }
 function drawDaily(){
  const f=food,r=runner,g=gold,gu=goldUntil;
- for(const m of dm){if(m.sick){sick=m;drawSick();sick=null}else{food=m.p;runner=m.r;gold=m.gold;goldUntil=performance.now()+6000;mouse()}}
+ for(const m of dm){if(m.sick){sick=m;drawSick();sick=null}else{food=m.p;runner=m.r;gold=m.gold;goldUntil=performance.now()+Math.max(0,m.until-clock);mouse()}}
  food=f;runner=r;gold=g;goldUntil=gu;
 }
 // co efekt dělá s obrazem; volá se při každém překreslení
@@ -942,7 +942,7 @@ function dailyMap(key){
 }
 function buildDaily(){
  const m=dailyMap(daily);dailyRng=seeded('mysi '+daily);
- LEVELS[-1]={goal:Infinity,slow:1,wrap:m.wrap,run:m.T.run||0,rocks:m.r,sand:m.sand,desert:m.floor===2,forest:m.floor===3,floor:m.floor,boss:null,storm:false,played:false,ms:m.T.ms||150,goldP:m.T.gold||.12,twist:m.T.name};
+ LEVELS[-1]={goal:Infinity,slow:1,wrap:m.wrap,run:m.T.run||3,allRun:!!m.T.run,rocks:m.r,sand:m.sand,desert:m.floor===2,forest:m.floor===3,floor:m.floor,boss:null,storm:false,played:false,ms:m.T.ms||150,goldP:m.T.gold||.12,twist:m.T.name};
 }
 const dayBest=k=>me.daily&&me.daily.d===k?me.daily.best:0;
 function renderDaily(){
@@ -2937,8 +2937,9 @@ addEventListener('resize',nyMenu);
 setTimeout(nyMenu,1500);if(document.fonts)document.fonts.ready.then(nyMenu);
 // ---------- co je nového a aktualizace ----------
 // při každé nové verzi: zvednout VERSION a přidat záznam na začátek NOTES
-const VERSION='1.21';
+const VERSION='1.22';
 const NOTES=[
+{v:'1.22',date:'30. 12. 2026',added:['🐭 V denní výzvě se část myší hýbe'],changed:['✨ Zlaté myši v denní výzvě po 6 vteřinách zbělají']},
 {v:'1.21',date:'30. 12. 2026',added:[],changed:['🏆 Rekordy Free game začínají všem od nuly, se skilly i bez nich']},
 {v:'1.20',date:'30. 12. 2026',added:['↺ V nastavení je tlačítko Výchozí nastavení'],changed:['🛡️ Rekordy Free game se počítají zvlášť se skilly a bez nich','Čitelnější text na Denní výzvě','Větší tlačítka a posuvníky','Kontrola uložených dat']},
  {v:'1.19',date:'30. 12. 2026',added:['🎮 Free game dává XP a hadí zuby (denní strop 60 zubů)'],changed:['⭐ Odměna v misi je za každou hvězdu jen jednou']},
