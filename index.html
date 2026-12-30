@@ -133,6 +133,12 @@ button:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 rgba(0
 #ddesc{width:250px;text-align:center;font-size:14px;color:#cbd5e1;min-height:54px}
 #start{display:none!important}
 #again,#tomenu{margin:4px 0}
+/* pohodlná velikost pro prst */
+@media (min-height:641px) and (max-height:680px){#pad{grid-auto-rows:64px}}
+@media (max-height:640px){#pad{grid-auto-rows:50px!important}}
+button{min-height:44px}
+#skills button{min-width:44px!important}
+input[type=range]{height:44px!important}
 #vol,#mvol{width:100%;height:34px;margin:8px 0 0;accent-color:#16a34a;background:transparent}
 #menu>#mebtn{position:fixed;top:12px;right:12px;width:58px;height:58px;min-width:0;padding:0;border-radius:50%;overflow:hidden}
 #mebtn canvas{width:100%;height:100%;display:block}
@@ -454,7 +460,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',sta
 <button id="cloudbtn">☁️ Přihlásit a ukládat postup</button>
 <button data-go="wheel" id="wheelbtn" aria-label="Kolo štěstí">🎡</button>
 <button data-go="social" id="msgbtn" aria-label="Zprávy">✉️</button>
-<button id="vcorner">verze 1.19 (beta) · co je nového</button>
+<button id="vcorner">verze 1.20 (beta) · co je nového</button>
 <button id="updbtn"></button>
 <button data-go="settings" id="gear" aria-label="Nastavení">⚙️</button></div>
 <div id="tasks" class="screen"><h1>Úkoly</h1>
@@ -536,7 +542,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',sta
 <button id="defbtn">↺ Výchozí nastavení</button>
 <button id="notesbtn">📰 Co je nového</button>
 <button data-go="privacy">🔒 Soukromí</button>
-<small id="ver">Had · verze 1.19 (beta)</small>
+<small id="ver">Had · verze 1.20 (beta)</small>
 <button data-go="menu">← Zpět</button></div>
 <div id="privacy" class="screen"><h1>Soukromí</h1>
 <div class="card wide" style="max-height:62vh;overflow-y:auto;text-align:left;font-size:14px;line-height:1.45;overscroll-behavior:contain">
@@ -600,6 +606,20 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',sta
 <div id="result"><div class="card"><b id="rtitle"></b><div id="rstats" style="margin:10px 0;line-height:1.7"></div>
 <button id="again" style="background:#16a34a">Pokračovat</button><button id="share" style="background:#2563eb">📤 Poslat kamarádovi</button><button id="tomenu">🏠 Menu</button></div></div>
 <script>
+// kontrola uložených dat: nesmyslné hodnoty se srovnají do rozumných mezí
+(()=>{try{
+ const num=(v,max,def=0)=>Number.isFinite(+v)?Math.max(0,Math.min(max,Math.floor(+v))):def;
+ const fix=(key,fn)=>{const raw=localStorage.getItem(key);if(raw===null)return;let o;try{o=JSON.parse(raw)}catch(e){return}const n=JSON.stringify(fn(o));if(n!==JSON.stringify(o))localStorage.setItem(key,n)};
+ for(const pre of['','test-']){
+  fix(pre+'had-prof',p=>{if(!p||typeof p!=='object')return{};const o={...p};
+   for(const[k,max]of[['xp',100000],['scales',100000],['eggs',5000],['claimed',100],['paid',100]])if(k in o)o[k]=num(o[k],max);
+   if('sk'in o)o.sk=[0,1,2,3].map(i=>num(o.sk&&o.sk[i],10));return o});
+  fix(pre+'had-stars',s=>!s||typeof s!=='object'?{}:Object.fromEntries(Object.entries(s).map(([k,v])=>[k,num(v,3)])));
+  fix(pre+'had-done',d=>num(d,100));
+  fix(pre+'had-free',f=>{if(!f||typeof f!=='object')return{};const o={...f};for(const k of['recs','recsS'])if(k in o)o[k]=[0,1,2,3].map(i=>num(o[k]&&o[k][i],10000));if('diff'in o)o.diff=num(o.diff,3);return o});
+  for(const[k,def]of[['had-volume',100],['had-music',40]]){const v=localStorage.getItem(pre+k);if(v!==null){const n=String(num(v,100,def));if(n!==v)localStorage.setItem(pre+k,n)}}
+ }
+}catch(e){}})();
 // dvě verze hry: normální a testovací. Testovací má vlastní uložená data, takže skutečný postup zůstane nedotčený.
 let TEST=false;try{TEST=localStorage.getItem('had-testmode')==='1'}catch(e){}
 const KEY=k=>(TEST?'test-':'')+k;
@@ -2912,9 +2932,10 @@ addEventListener('resize',nyMenu);
 setTimeout(nyMenu,1500);if(document.fonts)document.fonts.ready.then(nyMenu);
 // ---------- co je nového a aktualizace ----------
 // při každé nové verzi: zvednout VERSION a přidat záznam na začátek NOTES
-const VERSION='1.19';
+const VERSION='1.20';
 const NOTES=[
-{v:'1.19',date:'30. 12. 2026',added:['🎮 Free game dává XP a hadí zuby (denní strop 60 zubů)'],changed:['⭐ Odměna v misi je za každou hvězdu jen jednou','🛡️ Rekordy Free game se počítají zvlášť se skilly a bez nich','↺ V nastavení je tlačítko Výchozí nastavení','Čitelnější text na Denní výzvě']},
+{v:'1.20',date:'30. 12. 2026',added:['↺ V nastavení je tlačítko Výchozí nastavení'],changed:['🛡️ Rekordy Free game se počítají zvlášť se skilly a bez nich','Čitelnější text na Denní výzvě','Větší tlačítka a posuvníky','Kontrola uložených dat']},
+ {v:'1.19',date:'30. 12. 2026',added:['🎮 Free game dává XP a hadí zuby (denní strop 60 zubů)'],changed:['⭐ Odměna v misi je za každou hvězdu jen jednou']},
  {v:'1.18',date:'30. 12. 2026',added:['👋 Noví hráči si hned na začátku vyberou přihlášení, nebo hru jako host','🏷️ Po přihlášení si vybereš vlastní přezdívku, dva hráči nemůžou mít stejnou'],changed:[]},
  {v:'1.17',date:'30. 12. 2026',added:[],changed:['Mise 9: zdmi se dá projít','🔒 Máš nový kód kamaráda a žádost bez něj poslat nejde','🔒 Přísnější kontrola žebříčků','🕒 Výzva, kolo a úkoly se řídí časem ze serveru']},
  {v:'1.16',date:'30. 12. 2026',added:['🔄 Reset hry najdeš v profilu'],changed:['Reset smaže celý postup, rekordy Free game zůstanou','Pauza v záchranné minihře už neobnoví čas']},
