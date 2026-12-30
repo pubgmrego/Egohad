@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Had</title>
+<link rel="canonical" href="https://pubgmrego.github.io/Egohad/">
 <meta name="description" content="Had, co loví myši. Mise, bossové a denní výzva. Zdarma v prohlížeči.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pubgmrego.github.io/Egohad/">
@@ -372,7 +373,7 @@ body #menu.tight>#cloudbtn{padding:6px 10px;font-size:13px}
 <button id="cloudbtn">☁️ Přihlásit a ukládat postup</button>
 <button data-go="wheel" id="wheelbtn" aria-label="Kolo štěstí">🎡</button>
 <button data-go="social" id="msgbtn" aria-label="Zprávy">✉️</button>
-<button id="vcorner">verze 1.10 (beta) · co je nového</button>
+<button id="vcorner">verze 1.11 (beta) · co je nového</button>
 <button id="updbtn"></button>
 <button data-go="settings" id="gear" aria-label="Nastavení">⚙️</button></div>
 <div id="tasks" class="screen"><h1>Úkoly</h1>
@@ -452,7 +453,7 @@ body #menu.tight>#cloudbtn{padding:6px 10px;font-size:13px}
 <button id="vib"></button>
 <div class="card" style="width:240px;box-sizing:border-box;text-align:center"><b>Ovládání</b><div style="display:flex;flex-direction:column;gap:10px;margin:10px 0 6px"><button id="cswipe">👆 Tahem</button><button id="cpad">🎮 Tlačítka</button><button id="cduo">🙌 Dvě ruce</button><button id="cjoy">🕹️ Joystick</button></div><small id="chint"></small></div>
 <button id="notesbtn">📰 Co je nového</button>
-<small id="ver">Had · verze 1.10 (beta)</small>
+<small id="ver">Had · verze 1.11 (beta)</small>
 <button data-go="menu">← Zpět</button></div>
 <div id="freeset" class="screen"><h1>Free game</h1>
 <div id="diffs"></div>
@@ -1164,7 +1165,7 @@ function hud(){
  calmLabel();
 }
 // sdílení výsledku: systémová nabídka telefonu, jinak zkopírování do schránky
-const GAMEURL='https://pubgmrego.github.io/Egohad/';
+const GAMEURL='https://pubgmrego.github.io/Egohad/?ref=sdileni';
 let shareMsg='';
 function shareText(){
  const st=n=>'⭐'.repeat(n);
@@ -1175,6 +1176,7 @@ function shareText(){
  return '🐍 Had, mise '+(level+1)+' mi dává zabrat 💀 Dáš ji?';
 }
 document.getElementById('share').onclick=async()=>{
+ track('sdileni');
  const b=document.getElementById('share'),all=shareMsg+'\n'+GAMEURL;
  if(navigator.share){try{await navigator.share({text:shareMsg,url:GAMEURL});return}catch(e){if(e&&e.name==='AbortError')return}}
  let ok=false;
@@ -1182,6 +1184,7 @@ document.getElementById('share').onclick=async()=>{
  b.textContent=ok?'✅ Zkopírováno, vlož to do zprávy':'Nepovedlo se zkopírovat';
 };
 function result(title){
+ if(!test&&level>=0&&won)track('mise-'+(level+1));if(level<0&&daily)track('denni-vyzva');
  shareMsg=shareText();document.getElementById('share').textContent='📤 Poslat kamarádovi';
  document.getElementById('rtitle').textContent=title;
  document.getElementById('rstats').innerHTML=level<0&&daily?'Denní výzva<br>Body: '+score+'<br>Dnes nejlepší: '+dayBest(daily)+(dailyPrize?'<br>🎁 🥚 +1 a  +20':''):level<0?DIFFS[diff].name+'<br>Body: '+score+'<br>Rekord: '+recs[diff]+(newRec?'<br>🏆 Nový rekord!':''):isBonus()?'<div style="font-size:34px">'+'⭐'.repeat(gotStars)+'<span style="opacity:.25;filter:grayscale(1)">'+'⭐'.repeat(3-gotStars)+'</span></div>'+(LEVELS[level].bonus!=='treasure'?(LEVELS[level].bonus==='feast'?'Snězeno myší: ':'Nasbíráno hřibů: ')+loot.n+'<br><small>⭐⭐ od 10 · ⭐⭐⭐ od 18</small><br>':'Nalezené plné truhly: '+loot.open+'/3<br>')+(loot.paid?'XP: +'+got.xp+'<br>🥚 Vajíčka: +'+got.eggs+'<br> Hadí zuby: +'+got.scales:'<small>Odměna za bonus je jen napoprvé.</small>'+(got.scales?'<br> Zuby za hvězdy: +'+got.scales:'')):(won?'<div style="font-size:34px">'+'⭐'.repeat(gotStars)+'<span style="opacity:.25;filter:grayscale(1)">'+'⭐'.repeat(3-gotStars)+'</span></div><small>'+(clock>LEVELS[level].par*1000?'⭐⭐ do '+LEVELS[level].par+' s (teď '+Math.ceil(clock/1000)+' s)':usedSkill?'⭐⭐⭐ až bez skillu':'Čas '+Math.ceil(clock/1000)+' s')+'</small><br>':'')+'XP: +'+got.xp+'<br>🥚 Vajíčka: +'+got.eggs+'<br> Hadí zuby: +'+got.scales;
@@ -1616,6 +1619,7 @@ function draw(p=1){
  drawFence();drawEagle();drawStorm();drawDark();drawFlip();
 }
 function start(){
+ if(!test)trackStart();
  live=true;pausedAt=0;queued=null;closePause();
  if(window.syncTasks)syncTasks();
  buzz(80);if(!test){me.games++;saveMe()}
@@ -2686,9 +2690,10 @@ addEventListener('resize',nyMenu);
 setTimeout(nyMenu,1500);if(document.fonts)document.fonts.ready.then(nyMenu);
 // ---------- co je nového a aktualizace ----------
 // při každé nové verzi: zvednout VERSION a přidat záznam na začátek NOTES
-const VERSION='1.10';
+const VERSION='1.11';
 const NOTES=[
-{v:'1.10',date:'30. 12. 2026',added:['📤 Výsledek jde po hře poslat kamarádovi'],changed:['Odkaz na hru má obrázek a popisek']},
+{v:'1.11',date:'30. 12. 2026',added:['📊 Anonymní počítadlo návštěv (bez cookies a bez jmen)']},
+ {v:'1.10',date:'30. 12. 2026',added:['📤 Výsledek jde po hře poslat kamarádovi'],changed:['Odkaz na hru má obrázek a popisek']},
  {v:'1.9',date:'30. 12. 2026',added:['❤️ 3 životy v běžných misích'],changed:['Bonus v misi 15: hodně truhel, jen 3 plné','Větší šipky na ovládání']},
  {v:'1.8',date:'30. 12. 2026',
   added:['🎆 Silvestrovské menu s odpočtem do půlnoci','🎡 Kolo štěstí: každý den jedno zatočení','🐍 Skin, mapa a rámeček Ohňostroj (z kola, do 6. 1.)','🏆 Vítěz denní výzvy dostane zatočení navíc','🎵 5 skladeb na pozadí a zvlášť hlasitost hudby','📰 Okno Co je nového'],
@@ -2715,6 +2720,25 @@ async function checkUpdate(){
 }
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 snake=[[10,10],[9,10],[8,10],[7,10],[6,10],[5,10]];food=[14,10];score=0;old=snake[snake.length-1];show();draw();drawAva();updateDot();fitMenu();nyMenu();setTimeout(()=>{fitMenu();nyMenu()},1400);
+</script>
+<script>
+// anonymní počítadlo návštěv (GoatCounter, bez cookies): jen na ostré adrese a mimo testovací verzi
+const gcQueue=[],gcSent={};
+const gcOn=()=>location.hostname==='pubgmrego.github.io'&&!TEST;
+function track(name){
+ if(!gcOn()||gcSent[name])return;gcSent[name]=1;
+ gcQueue.push(name);gcFlush();
+}
+function gcFlush(){
+ const g=window.goatcounter;if(!g||!g.count)return;
+ while(gcQueue.length){const n=gcQueue.shift();g.count({path:n,title:n,event:true})}
+}
+function trackStart(){
+ track('start-hry');
+ try{const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5),first=+localStorage.getItem('had-firstday')||0;
+  if(!first)localStorage.setItem('had-firstday',day);else if(day-first===1)track('navrat-den-1');else if(day-first===7)track('navrat-den-7')}catch(e){}
+}
+if(gcOn()){const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://egohad.goatcounter.com/count';s.onload=gcFlush;document.head.appendChild(s)}
 </script>
 </body>
 </html>
