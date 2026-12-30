@@ -49,6 +49,8 @@ button.locked::after{display:none!important}
 #spothint{display:none;position:fixed;left:20px;right:20px;text-align:center;font-size:20px;color:#fff;pointer-events:none;z-index:41;text-shadow:0 2px 6px #000}
 #toast{position:fixed;left:20px;right:20px;bottom:70px;text-align:center;background:#111827;color:#fff;border:2px solid #ffd23f;border-radius:16px;padding:12px;font-size:16px;z-index:42;display:none}
 #toast.on{display:block}
+#rotate{display:none;position:fixed;inset:0;z-index:60;background:#111827;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:24px;text-align:center;padding:20px}
+#streak{display:none;position:absolute;top:-10px;left:-6px;background:#dc2626;color:#fff;border-radius:14px;font-size:14px;padding:3px 9px;box-shadow:0 2px 0 rgba(0,0,0,.4)}
 #result{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);align-items:center;justify-content:center;z-index:5}
 #result.on{display:flex}
 #result .card{width:260px;text-align:center;font-size:20px;padding:18px}
@@ -378,13 +380,13 @@ body #menu.tight>#cloudbtn{padding:6px 10px;font-size:13px}
 <canvas id="nyart" aria-hidden="true"></canvas><div id="nyear">2027</div><div id="nycount"></div>
 <div id="testnote">Testovací verze · vše odemčeno</div>
 <button data-go="play" id="bplay" style="background:#16a34a">▶ Hrát</button>
-<button data-go="dailyset" id="bdaily"><b></b><small></small></button>
+<button data-go="dailyset" id="bdaily"><b></b><small></small><span id="streak"></span></button>
 <div class="mrow"><button data-go="skins">Skiny</button><button data-go="shop">🛒 Obchod</button></div>
 <div class="mrow small"><button data-go="tasks">📋 Úkoly</button><button data-go="ladder">🏆 Žebříček</button></div>
 <button id="cloudbtn">☁️ Přihlásit a ukládat postup</button>
 <button data-go="wheel" id="wheelbtn" aria-label="Kolo štěstí">🎡</button>
 <button data-go="social" id="msgbtn" aria-label="Zprávy">✉️</button>
-<button id="vcorner">verze 1.13 (beta) · co je nového</button>
+<button id="vcorner">verze 1.14 (beta) · co je nového</button>
 <button id="updbtn"></button>
 <button data-go="settings" id="gear" aria-label="Nastavení">⚙️</button></div>
 <div id="tasks" class="screen"><h1>Úkoly</h1>
@@ -464,7 +466,7 @@ body #menu.tight>#cloudbtn{padding:6px 10px;font-size:13px}
 <div class="card" style="width:240px;box-sizing:border-box;text-align:center"><b>Ovládání</b><div style="display:flex;flex-direction:column;gap:10px;margin:10px 0 6px"><button id="cswipe">👆 Tahem</button><button id="cpad">🎮 Tlačítka</button><button id="cduo">🙌 Dvě ruce</button><button id="cjoy">🕹️ Joystick</button></div><small id="chint"></small></div>
 <button id="notesbtn">📰 Co je nového</button>
 <button data-go="privacy">🔒 Soukromí</button>
-<small id="ver">Had · verze 1.13 (beta)</small>
+<small id="ver">Had · verze 1.14 (beta)</small>
 <button data-go="menu">← Zpět</button></div>
 <div id="privacy" class="screen"><h1>Soukromí</h1>
 <div class="card wide" style="max-height:62vh;overflow-y:auto;text-align:left;font-size:14px;line-height:1.45;overscroll-behavior:contain">
@@ -2745,9 +2747,10 @@ addEventListener('resize',nyMenu);
 setTimeout(nyMenu,1500);if(document.fonts)document.fonts.ready.then(nyMenu);
 // ---------- co je nového a aktualizace ----------
 // při každé nové verzi: zvednout VERSION a přidat záznam na začátek NOTES
-const VERSION='1.13';
+const VERSION='1.14';
 const NOTES=[
-{v:'1.13',date:'30. 12. 2026',added:['🔓 Nováčkům se hra odemyká postupně'],changed:['📅 Denní výzva je na hlavní ploše']},
+{v:'1.14',date:'30. 12. 2026',added:['🔥 Série dní v denní výzvě s odměnou každý 7. den'],changed:['Tlačítko Zpět v telefonu už hru nezavírá','Nováček začíná rovnou misí 1','Na šířku hra poprosí o otočení telefonu']},
+ {v:'1.13',date:'30. 12. 2026',added:['🔓 Nováčkům se hra odemyká postupně'],changed:['📅 Denní výzva je na hlavní ploše']},
  {v:'1.12',date:'30. 12. 2026',added:['🔒 Stránka Soukromí v nastavení','🗑️ Smazání účtu v profilu']},
  {v:'1.11',date:'30. 12. 2026',added:['📊 Anonymní počítadlo návštěv (bez cookies a bez jmen)']},
  {v:'1.10',date:'30. 12. 2026',added:['📤 Výsledek jde po hře poslat kamarádovi'],changed:['Odkaz na hru má obrázek a popisek']},
@@ -2833,6 +2836,59 @@ snake=[[10,10],[9,10],[8,10],[7,10],[6,10],[5,10]];food=[14,10];score=0;old=snak
  for(const ev of['click','pointerdown'])addEventListener(ev,e=>{if(target&&!target.contains(e.target)&&!(e.target.closest&&e.target.closest('#testbtn'))){e.stopPropagation();e.preventDefault()}},true);
  setInterval(spot,200);
  refresh();setTimeout(refresh,1500);
+}
+</script>
+<div id="rotate"><div style="font-size:64px">📱</div><b>Otoč telefon na výšku</b></div>
+<script>
+// ---------- tlačítko Zpět, rychlý start, otočení telefonu, série dní ----------
+{const $=i=>document.getElementById(i),shown=i=>{const e=$(i);return !!e&&e.classList.contains('on')},press=e=>e&&e.onclick&&e.onclick(new Event('click'));
+ // Zpět v telefonu: zavře okno nebo vrátí o obrazovku; teprve z hlavní plochy hru opustí
+ const arm=()=>{try{if(history.state!=='had')history.pushState('had','')}catch(e){}};
+ addEventListener('click',arm,true);
+ function goBack(){
+  for(const[box,btn]of[['upd','uclose'],['album','aclose'],['rewards','rclose'],['avabox','avaclose'],['confirm','no']])if(shown(box)){press($(btn));return true}
+  if(shown('cloudbox'))return true;
+  const s=document.querySelector('.screen.on');if(!s||s.id==='menu')return false;
+  if(s.id==='game'){
+   if(shown('pausebox')){if($('psure').style.display!=='none')press($('pno'));else resume()}
+   else if(live){fromBar=true;if(pause())showPause(true)}
+   else back();
+   return true}
+  const b=[...s.querySelectorAll(':scope>[data-go],:scope>#mback')].filter(e=>e.id!=='gear').pop();
+  if(!b)go('menu');else if(b.dataset.go)go(b.dataset.go);else press(b);
+  return true;
+ }
+ addEventListener('popstate',()=>{if(goBack())arm();else history.back()});
+ // úplně první „Hrát“ pustí nováčka rovnou do mise 1
+ const hrat=$('bplay'),hratBase=hrat.onclick;
+ hrat.onclick=e=>{let quick=false;try{quick=!TEST&&done===0&&localStorage.getItem('had-locks')==='on'&&!localStorage.getItem('had-quick');if(quick)localStorage.setItem('had-quick','1')}catch(x){}
+  if(!quick)return hratBase.call(hrat,e);test=false;level=0;go('game');start()};
+ // telefon na šířku: hra se pozastaví a poprosí o otočení (počítače a tablety se to netýká)
+ const sideways=()=>{const o=screen.orientation&&screen.orientation.type;const land=o?o.startsWith('landscape'):Math.abs(window.orientation||0)===90;
+  return land&&innerHeight<500&&innerWidth>innerHeight&&matchMedia('(pointer:coarse)').matches};
+ function rot(){const on=sideways();$('rotate').style.display=on?'flex':'none';if(on&&live&&shown('game')&&!pausedAt){fromBar=false;if(pause())showPause(false)}}
+ addEventListener('resize',rot);addEventListener('orientationchange',()=>setTimeout(rot,300));setInterval(rot,700);rot();
+ // série dní v denní výzvě: počítá se den, kdy dáš aspoň 5 bodů; každý sedmý den je odměna
+ const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const before=k=>{const[y,m,d]=k.split('-').map(Number);return key(new Date(y,m-1,d-1))};
+ const alive=()=>{const s=me.streak,t=todayKey();return s&&(s.d===t||s.d===before(t))?s.n:0};
+ const days=n=>n+(n===1?' den':n>1&&n<5?' dny':' dní');
+ let prize=false;
+ const finishBase=finishDaily;
+ finishDaily=function(){
+  finishBase();prize=false;if(test||!daily||score<5)return;
+  const s=me.streak;if(s&&s.d===daily)return;
+  const n=s&&s.d===before(daily)?s.n+1:1;me.streak={d:daily,n};
+  if(n%7===0){prize=true;earn(0,50,2);const w=prof.wheel||(prof.wheel={d:0,n:0});w.free=(w.free||0)+1;store();updateDot()}
+  saveMe();
+ };
+ function badge(){const n=alive(),b=$('streak');b.textContent='🔥 '+n;b.style.display=n&&!$('bdaily').classList.contains('locked')?'block':'none'}
+ const resultBase=result;
+ result=function(t){resultBase(t);if(level<0&&daily){const n=alive();
+  $('rstats').innerHTML+=prize?'<br>🔥 Série '+days(n)+'!<br>🎁 🥚 +2, zuby +50 a zatočení navíc':n?'<br>🔥 Série: '+days(n)+' <small>(odměna za '+days(7-n%7)+')</small>':'<br><small>🔥 Série začíná od 5 bodů</small>';prize=false}};
+ const goBase=go;
+ go=function(id){goBase(id);badge();if(id==='dailyset'){const n=alive();$('dinfo').insertAdjacentHTML('beforeend','<br><b>🔥 Série: '+days(n)+'</b><br><small>Aspoň 5 bodů denně, každý 7. den odměna.</small>')}};
+ badge();setTimeout(badge,1600);
 }
 </script>
 <script>
