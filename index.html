@@ -10,7 +10,10 @@
 body{margin:0;background:#111827;color:#f9fafb;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px}
 canvas{background:#1f2937;border-radius:10px;width:min(92vw,55vh,420px);height:auto;touch-action:none}
 button{font-size:22px;border:0;border-radius:10px;background:#374151;color:#fff;padding:12px;min-width:64px}
-#pad{display:grid;grid-template-columns:repeat(3,64px);gap:6px}
+#pad{display:grid;grid-template-columns:repeat(3,84px);grid-auto-rows:70px;gap:9px}
+#pad button{font-size:30px;padding:0}
+#lives{align-self:center;font-size:21px;letter-spacing:2px;white-space:nowrap}
+@media (max-height:640px){#pad{grid-template-columns:repeat(3,74px);grid-auto-rows:58px;gap:7px}}
 #start{background:#16a34a;padding:12px 28px}
 .screen{display:none;flex-direction:column;align-items:center;gap:12px;width:100%}
 .screen.on{display:flex}
@@ -279,7 +282,7 @@ canvas.fr9{box-shadow:0 0 0 4px #8b5a2b,0 0 0 6px #d9b77a}canvas.fr10{box-shadow
 .tut{box-sizing:border-box;font-size:15px;line-height:1.45;color:#e5e7eb}
 .tut b{display:block;font-size:19px;color:#fff;margin-bottom:2px}
 #pad button{touch-action:manipulation;user-select:none;-webkit-user-select:none}
-body.duo #pad{width:100%;max-width:520px;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:72px 72px;gap:10px 8px}
+body.duo #pad{width:100%;max-width:520px;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:84px 84px;gap:10px 8px}
 body.duo #pad span{display:none}
 body.duo #pad{margin-top:4px}
 body.duo:has(#game.on){overscroll-behavior:none}
@@ -360,7 +363,7 @@ body #menu.tight>#cloudbtn{padding:6px 10px;font-size:13px}
 <button id="cloudbtn">☁️ Přihlásit a ukládat postup</button>
 <button data-go="wheel" id="wheelbtn" aria-label="Kolo štěstí">🎡</button>
 <button data-go="social" id="msgbtn" aria-label="Zprávy">✉️</button>
-<button id="vcorner">verze 1.8 (beta) · co je nového</button>
+<button id="vcorner">verze 1.9 (beta) · co je nového</button>
 <button id="updbtn"></button>
 <button data-go="settings" id="gear" aria-label="Nastavení">⚙️</button></div>
 <div id="tasks" class="screen"><h1>Úkoly</h1>
@@ -390,7 +393,7 @@ body #menu.tight>#cloudbtn{padding:6px 10px;font-size:13px}
 <div class="card tut"><b>🐍 Ovládání</b>Šipkami, joystickem, tahem prstem, nebo oběma rukama (vyber v ⚙️ Nastavení). Had se nemůže otočit přímo zpátky.</div>
 <div class="card tut"><b>🗺️ Kampaň</b>Mise jdou po sobě. Splň úkol mise a odemkne se další. Každá desátá mise je boss.</div>
 <div class="card tut"><b>🎮 Free game</b>Hraješ na body tak dlouho, dokud nenabouráš. Vybereš si obtížnost i mapu.</div>
-<div class="card tut"><b>⭐ Hvězdy</b>⭐ splněná mise · ⭐⭐ v časovém limitu · ⭐⭐⭐ v limitu a bez skillu.</div>
+<div class="card tut"><b>⭐ Hvězdy</b>⭐ splněná mise · ⭐⭐ v časovém limitu · ⭐⭐⭐ v limitu, bez skillu a bez ztráty života.<br>❤️ V běžných misích máš 3 životy.</div>
 <div class="card tut"><b>🐁 Myši</b>Bílá myš je základ, zlatá dává víc. Pozor na temnou, na chvíli zhasne.</div>
 <div class="card tut"><b>⚠️ Pasti</b>🌵 překážky obejdi · tekutý písek tě stočí · bláto zpomalí · pavučina zdrží · 🍄 muchomůrka otočí hada · díry a duté kmeny tě přenesou.</div>
 <div class="card tut"><b>👑 Bossové</b>🦔 Ježek: chytej myši a nenaraz do něj.<br>🦅 Orel: uhýbej útokům a sbírej pírka.<br>🐗 Divočák: nalákej ho do pasti 🪤 nebo na pařez.</div>
@@ -440,7 +443,7 @@ body #menu.tight>#cloudbtn{padding:6px 10px;font-size:13px}
 <button id="vib"></button>
 <div class="card" style="width:240px;box-sizing:border-box;text-align:center"><b>Ovládání</b><div style="display:flex;flex-direction:column;gap:10px;margin:10px 0 6px"><button id="cswipe">👆 Tahem</button><button id="cpad">🎮 Tlačítka</button><button id="cduo">🙌 Dvě ruce</button><button id="cjoy">🕹️ Joystick</button></div><small id="chint"></small></div>
 <button id="notesbtn">📰 Co je nového</button>
-<small id="ver">Had · verze 1.8 (beta)</small>
+<small id="ver">Had · verze 1.9 (beta)</small>
 <button data-go="menu">← Zpět</button></div>
 <div id="freeset" class="screen"><h1>Free game</h1>
 <div id="diffs"></div>
@@ -459,7 +462,7 @@ body #menu.tight>#cloudbtn{padding:6px 10px;font-size:13px}
 <div style="display:flex;align-items:center;gap:20px"><button id="prev" aria-label="Předchozí">◀</button><span id="count"></span><button id="nxt" aria-label="Další">▶</button></div>
 </div>
 <div id="game" class="screen">
-<div id="bar"><button data-go="menu">← Menu</button><button id="pausebtn">⏸ Pauza</button></div>
+<div id="bar"><button data-go="menu">← Menu</button><span id="lives"></span><button id="pausebtn">⏸ Pauza</button></div>
 <div id="info">Body: 0 · Rekord: 0</div>
 <canvas id="c" width="400" height="400"></canvas>
 <div id="pad">
@@ -1583,12 +1586,27 @@ function start(){
  live=true;pausedAt=0;queued=null;closePause();
  if(window.syncTasks)syncTasks();
  buzz(80);if(!test){me.games++;saveMe()}
- hide();if(level<0&&LEVELS[-1].played)buildFree();initBoss();LEVELS[level].played=true;newRound();mice=0;item=null;calms=0;sheds=0;newRec=false;got={xp:0,eggs:0,scales:0};used={};wasSand=false;calmUntil=0;calmReady=0;shedReady=0;husk=[];heads=level<0||!prof.sk[0]?0:headStats(prof.sk[0]).saves;hud();
+ hide();if(level<0&&LEVELS[-1].played)buildFree();initBoss();LEVELS[level].played=true;newRound();mice=0;item=null;calms=0;sheds=0;newRec=false;got={xp:0,eggs:0,scales:0};used={};wasSand=false;calmUntil=0;calmReady=0;shedReady=0;husk=[];heads=level<0||!prof.sk[0]?0:headStats(prof.sk[0]).saves;lives=level>=0&&!LEVELS[level].boss&&!LEVELS[level].bonus?3:0;stun=false;drawLives();hud();
  clearTimeout(timer);cancelAnimationFrame(raf);won=false;snake=[[10,10],[9,10],[8,10],[7,10],[6,10],[5,10]];dir=[1,0];next=dir;score=0;btn.textContent='Znovu';wasSand=onSand(snake[0]);place();show();old=snake[snake.length-1];
  cancelAnimationFrame(raf);raf=0;intro();timer=setTimeout(()=>{goldUntil=performance.now()+6000;itemUntil=performance.now()+8000;loop();frame()},level<0?2000:2500);
 }
 function loop(){last=performance.now();dur=(level<0?(daily?LEVELS[-1].ms:diff===0?Math.max(125,190-mice*2):DIFFS[diff].ms):Math.max(90,190-score*4)*LEVELS[level].slow)*(performance.now()<calmUntil?1.7:1)*(eagle&&eagle.frenzy>world?.75:1)*(clock<cheeseUntil?1.5:1)*(onMud(snake[0])?1.7:1)*(fxOn('turbo')?.62:1)+hold;hold=0;timer=setTimeout(step,dur)}
-function frame(){draw(Math.min(1,(performance.now()-last)/dur));raf=requestAnimationFrame(frame)}
+function frame(){
+ if(stun){const d=dir;dir=next;draw(1);dir=d;x.fillStyle='rgba(220,38,38,'+(.12+.1*Math.sin(performance.now()/70))+')';x.fillRect(0,0,400,400);x.font='64px system-ui';x.textAlign='center';x.fillStyle='#fff';x.fillText('💔',200,215)}
+ else draw(Math.min(1,(performance.now()-last)/dur));
+ raf=requestAnimationFrame(frame)}
+// klasické mise kampaně: tři životy (bossové mají vlastní srdíčka, v bonusu se prohrát nedá)
+let lives=0,stun=false;
+function drawLives(){document.getElementById('lives').textContent=lives?'❤️'.repeat(lives)+'🖤'.repeat(3-lives):''}
+// po nárazu had neumře: otočí se do volného směru, a když je v pasti, otočí se celý (z ocasu je hlava)
+function hurt(){
+ if(lives<=1)return false;
+ lives--;usedSkill=true;drawLives();snd('block');buzz(150);queued=null;
+ const free=d=>{let c=[snake[0][0]+d[0],snake[0][1]+d[1]];if(!LEVELS[level].wrap&&(c[0]<0||c[1]<0||c[0]>=N||c[1]>=N))return false;c=[(c[0]+N)%N,(c[1]+N)%N];return !has([...snake.slice(0,-1),...rocks()],c)};
+ if([[1,0],[-1,0],[0,1],[0,-1]].some(d=>(d[0]!==-dir[0]||d[1]!==-dir[1])&&free(d)))escape();
+ else{snake.reverse();const a=snake[0],b=snake[1];let d=[near(a[0]-b[0]),near(a[1]-b[1])];if(Math.abs(d[0])+Math.abs(d[1])!==1)d=[-dir[0],-dir[1]];dir=d;next=d;old=snake[snake.length-1];if(!free(d))escape()}
+ stun=true;hold=900;return true;
+}
 function overlay(t){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,0,400,400);x.fillStyle='#fff';x.font='32px Fredoka,system-ui';x.textAlign='center';x.fillText(t,200,205)}
 // vibrace: start hry a smrt (iPhone je z webu neumí)
 let vibes=true;
@@ -1998,7 +2016,7 @@ function snd(n){if(!audio())return;played.push(n);if(played.length>50)played.shi
 // telefon dovolí zvuk až po dotyku
 addEventListener('pointerdown',e=>{audio();const b=e.target.closest&&e.target.closest('button');if(b&&!b.closest('#pad,#mini'))snd('click')},true);
 function step(){
- dir=next;if(queued){next=queued;queued=null}
+ stun=false;dir=next;if(queued){next=queued;queued=null}
  let h=[snake[0][0]+dir[0],snake[0][1]+dir[1]];
  const out=h[0]<0||h[1]<0||h[0]>=N||h[1]>=N;
  h=[(h[0]+N)%N,(h[1]+N)%N];
@@ -2008,8 +2026,9 @@ function step(){
  const eat=(h[0]===food[0]&&h[1]===food[1])||caughtLate(h);
  const ill=!!sick&&same(h,sick.p),dk=level<0&&daily?dm.findIndex(m=>same(m.p,h)):-1,grow=(eat&&!item)||ill||dk>=0,body=grow?snake:snake.slice(0,-1);
  if((out&&!LEVELS[level].wrap)||onBoss(h)||onBoar(h)||rocks().some(p=>p[0]===h[0]&&p[1]===h[1])||body.some(p=>p[0]===h[0]&&p[1]===h[1])){
+  if(hurt()){loop();return}
   if(heads>0){heads--;show();cancelAnimationFrame(raf);raf=0;draw(1);rescue();return}
-  die();return;
+  lives=0;drawLives();die();return;
  }
  old=snake[snake.length-1];snake.unshift(h);
 if(eat)snd(item?'item':gold?'gold':'eat');
@@ -2176,7 +2195,7 @@ document.getElementById('pno').onclick=()=>fromBar?resume():showPause(false);
 document.getElementById('pyes').onclick=()=>{closePause();live=false;pausedAt=0;back()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&pause()){fromBar=false;showPause(false)}});
 addEventListener('keydown',e=>{if(e.key==='p'||e.key==='Escape'){if(pausedAt)resume();else if(pause())showPause(false)}});
-function reset(){live=false;pausedAt=0;closePause();hide();if(level<0)buildFree();initBoss();newRound();used={};item=null;mice=0;calms=0;sheds=0;gold=false;calmUntil=0;calmReady=0;shedReady=0;husk=[];heads=level<0||!prof.sk[0]?0:headStats(prof.sk[0]).saves;hud();clearTimeout(timer);cancelAnimationFrame(raf);won=false;snake=[[10,10],[9,10],[8,10],[7,10],[6,10],[5,10]];dir=[1,0];next=dir;food=[14,10];score=0;old=snake[snake.length-1];btn.textContent='Hrát';show();draw()}
+function reset(){live=false;pausedAt=0;closePause();hide();if(level<0)buildFree();initBoss();newRound();used={};item=null;mice=0;calms=0;sheds=0;gold=false;calmUntil=0;calmReady=0;shedReady=0;husk=[];heads=level<0||!prof.sk[0]?0:headStats(prof.sk[0]).saves;lives=level>=0&&!LEVELS[level].boss&&!LEVELS[level].bonus?3:0;stun=false;drawLives();hud();clearTimeout(timer);cancelAnimationFrame(raf);won=false;snake=[[10,10],[9,10],[8,10],[7,10],[6,10],[5,10]];dir=[1,0];next=dir;food=[14,10];score=0;old=snake[snake.length-1];btn.textContent='Hrát';show();draw()}
 function go(id){if(id!=='game')daily=null;for(const m of['avabox','album','rewards','confirm','upd']){const e=document.getElementById(m);if(e)e.classList.remove('on')}if(id!=='game'&&realSk){prof.sk=realSk;realSk=null}all('.screen').forEach(c=>c.classList.toggle('on',c.id===id));if(id==='skins')level=-1;reset();if(id!=='game')paint(floor);if(id==='campaign')campaign();if(id==='shop')shop();if(id==='me')profile();if(id==='menu')drawAva();if(id==='wheel')wheelShow();if(id==='menu'){fitMenu();nyMenu()}if((id==='menu'||id==='wheel')&&window.board)board.winner();if(id!=='game')saveMe();updateDot();if(id==='freeset')mark();if(id==='dailyset')renderDaily();if(window.social)social.show(id);if(id==='tasks')renderTasks();if(id==='ladder')renderLadder();if(id==='skins')tab(false)}
 all('[data-go]').forEach(e=>e.onclick=()=>go(e.dataset.go));
 document.getElementById('free').onclick=()=>go('freeset');
@@ -2280,7 +2299,7 @@ syncTasks();
 // testovací tlačítko vidí jen správce hry (kdo jím je, rozhodují pravidla na serveru)
 const testAdmin={get(){try{return localStorage.getItem('had-admin')==='1'}catch(e){return false}},
  set(v){try{v?localStorage.setItem('had-admin','1'):localStorage.removeItem('had-admin')}catch(e){}this.show()},
- show(){document.getElementById('testbtn').style.display=TEST||this.get()?'':'none'}};
+ show(){document.getElementById('testbtn').style.display=TEST||this.get()||location.hostname!=='pubgmrego.github.io'?'':'none'}};
 testAdmin.show();
 // ---------- účet a ukládání do cloudu (Firebase); funguje jen na webu, hra sama běží i bez něj ----------
 const FB={apiKey:'AIzaSyDzc20mau6ewY4oNml555nIXPiqTc_cQHQ',authDomain:'had-game-30807.firebaseapp.com',projectId:'had-game-30807',storageBucket:'had-game-30807.firebasestorage.app',messagingSenderId:'364786796484',appId:'1:364786796484:web:6bc7dabec1a1588b8d4691'};
@@ -2634,8 +2653,9 @@ addEventListener('resize',nyMenu);
 setTimeout(nyMenu,1500);if(document.fonts)document.fonts.ready.then(nyMenu);
 // ---------- co je nového a aktualizace ----------
 // při každé nové verzi: zvednout VERSION a přidat záznam na začátek NOTES
-const VERSION='1.8';
+const VERSION='1.9';
 const NOTES=[
+{v:'1.9',date:'30. 12. 2026',added:['❤️ 3 životy v běžných misích'],changed:['Větší šipky na ovládání']},
  {v:'1.8',date:'30. 12. 2026',
   added:['🎆 Silvestrovské menu s odpočtem do půlnoci','🎡 Kolo štěstí: každý den jedno zatočení','🐍 Skin, mapa a rámeček Ohňostroj (z kola, do 6. 1.)','🏆 Vítěz denní výzvy dostane zatočení navíc','🎵 5 skladeb na pozadí a zvlášť hlasitost hudby','📰 Okno Co je nového'],
   changed:['Menu už nejde posouvat']},
