@@ -460,7 +460,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',sta
 <button id="cloudbtn">☁️ Přihlásit a ukládat postup</button>
 <button data-go="wheel" id="wheelbtn" aria-label="Kolo štěstí">🎡</button>
 <button data-go="social" id="msgbtn" aria-label="Zprávy">✉️</button>
-<button id="vcorner">verze 1.22 (beta) · co je nového</button>
+<button id="vcorner">verze 1.23 (beta) · co je nového</button>
 <button id="updbtn"></button>
 <button data-go="settings" id="gear" aria-label="Nastavení">⚙️</button></div>
 <div id="tasks" class="screen"><h1>Úkoly</h1>
@@ -542,7 +542,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',sta
 <button id="defbtn">↺ Výchozí nastavení</button>
 <button id="notesbtn">📰 Co je nového</button>
 <button data-go="privacy">🔒 Soukromí</button>
-<small id="ver">Had · verze 1.22 (beta)</small>
+<small id="ver">Had · verze 1.23 (beta)</small>
 <button data-go="menu">← Zpět</button></div>
 <div id="privacy" class="screen"><h1>Soukromí</h1>
 <div class="card wide" style="max-height:62vh;overflow-y:auto;text-align:left;font-size:14px;line-height:1.45;overscroll-behavior:contain">
@@ -629,6 +629,23 @@ let x=ctx;
 let snake,dir=[1,0],next,food,score,timer,old,last,dur,raf,best=0;
 try{best=+LS.getItem('had-rekord')||0}catch(e){}
 const ITEMS={shield:'🛡️',calm:'🐢',shed:'✂️'};
+// zlatá myš v kampani: nezávislá na bílé, 6 s a je pryč
+let gm=null;
+const goldRun=()=>gm&&gm.r.to&&same(gm.r.to,gm.p)?Math.min(1,(performance.now()-gm.r.at)/gm.r.ms):1;
+const onGold=h=>!!gm&&(same(h,gm.p)||(goldRun()<.5&&same(h,gm.r.from)));
+function spawnGold(){
+ const used=[...snake,...rocks(),...husk,...feathers(),...portals,food,...(extra?[extra.p]:[]),...(boss?[boss.p]:[]),...(boar?[boar.p,...boar.traps]:[]),...(toad?[toad.p]:[]),...(sick?[sick.p]:[])];
+ for(let t=0;t<80;t++){const c=[Math.random()*N|0,Math.random()*N|0];if(!used.some(p=>same(p,c))&&Math.abs(c[0]-snake[0][0])+Math.abs(c[1]-snake[0][1])>4){gm={p:c,until:clock+6000,r:{from:null,to:null,at:0,ms:1,goal:null,face:1}};return}}
+}
+function goldScurry(){
+ if(!gm)return;if(clock>=gm.until){gm=null;return}
+ const f=food,r=runner,t=runTick;food=gm.p;runner=gm.r;runTick=t-1;scurry();if(!same(food,f)){gm.p=food;gm.r=runner}food=f;runner=r;runTick=t;
+}
+function drawGold(){
+ if(!gm||level<0)return;const f=food,r=runner,g=gold,gu=goldUntil,d=darkFood,it=item;
+ food=gm.p;runner=gm.r;gold=true;darkFood=false;item=null;goldUntil=performance.now()+Math.max(0,gm.until-clock);mouse();
+ food=f;runner=r;gold=g;goldUntil=gu;darkFood=d;item=it;
+}
 function place(noGold){
  const L2=LEVELS[level],R=level<0&&daily?dailyRng:Math.random;
  if(level<0&&daily){food=[-9,-9];gold=false;item=null;fillDaily();return}
@@ -637,7 +654,8 @@ function place(noGold){
  // skill místo myši: 15 % (štít 3 %, klid 6 %, svlékání 6 %), nikdy dvakrát po sobě
  if(level<0&&!daily&&fskills&&!noGold&&!had){const r=Math.random();item=r<.03?'shield':r<.09?'calm':r<.15?'shed':null}
  itemUntil=performance.now()+8000;
- gold=!noGold&&!item&&!darkFood&&(level<0?R()<(daily?L2.goldP:.2):Math.random()*100<Math.max(prof.sk[3]>0?goldStats(prof.sk[3]).chance:0,L2.goldRush?35:0));goldUntil=performance.now()+6000;do{food=[R()*N|0,R()*N|0]}while([...snake,...rocks(),...husk,...feathers(),...portals,...(extra?[extra.p]:[]),...(boss?[boss.p]:[]),...(boar?[boar.p,...boar.traps]:[]),...(toad?[toad.p]:[]),...(sick?[sick.p]:[])].some(p=>p[0]===food[0]&&p[1]===food[1]));
+ gold=level<0&&!noGold&&!item&&(daily?R()<L2.goldP:R()<.2);const wantGold=level>=0&&!noGold&&!gm&&!darkFood&&(Math.random()*100<Math.max(prof.sk[3]>0?goldStats(prof.sk[3]).chance:0,L2.goldRush?35:0));goldUntil=performance.now()+6000;do{food=[R()*N|0,R()*N|0]}while([...snake,...rocks(),...husk,...feathers(),...portals,...(extra?[extra.p]:[]),...(boss?[boss.p]:[]),...(boar?[boar.p,...boar.traps]:[]),...(toad?[toad.p]:[]),...(sick?[sick.p]:[])].some(p=>p[0]===food[0]&&p[1]===food[1])||(gm&&same(gm.p,food)));
+ if(wantGold)spawnGold();
  if(L2&&L2.darkMouse&&!noGold&&!sick&&snake&&Math.random()<.45){const used=[...snake,...rocks(),...portals,food,...(extra?[extra.p]:[]),...(toad?[toad.p]:[])];
   for(let t=0;t<60&&!sick;t++){const c=[Math.random()*N|0,Math.random()*N|0];if(!used.some(p=>same(p,c))&&Math.abs(c[0]-snake[0][0])+Math.abs(c[1]-snake[0][1])>4)sick={p:c,until:clock+8000}}}}
 function show(){if(isBonus()){bonusInfo();return}if(level<0&&daily){info.textContent='📅 Výzva · Body: '+score+' · ⏱ '+Math.max(0,Math.ceil(60-clock/1000))+' s';return}const ico='<svg width="16" height="18" viewBox="0 0 16 18" style="vertical-align:-3px"><path d="M8 1L15 3.5V8c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V3.5z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/></svg> ';const st=level>=0&&eagle?(eagle.shield?' · '+ico+Math.ceil(eagle.shield/1000)+' s':' · '+ico+eagle.mice%3+'/3')+(eagle.frenzy>world?' · 🔥':' · 🔥 '+eagle.mice%5+'/5'):'';info.textContent=level<0?DIFFS[diff].name+' · Body: '+score+' · Rekord: '+myRecs()[diff]+(heads?' · 🛡️ '+heads:''):(LEVELS[level].boss?BOSS[LEVELS[level].boss].icon+' '+'❤️'.repeat(Math.max(0,Math.ceil((LEVELS[level].goal-score)/BOSS[LEVELS[level].boss].per)))+(boar?' · 🪤 '+boar.mice%5+'/5':''):'Mise '+(level+1)+' · Myši: '+Math.min(score,LEVELS[level].goal)+'/'+LEVELS[level].goal+' · ⏱ '+(LEVELS[level].limit?Math.max(0,Math.ceil(LEVELS[level].limit-clock/1000))+' s zbývá':Math.floor(clock/1000)+'/'+LEVELS[level].par+' s'))+(prof.sk[0]?' · 🛡️ '+heads:'');info.innerHTML+=st}
@@ -809,7 +827,7 @@ const isBonus=()=>!!(LEVELS[level]&&LEVELS[level].bonus);
 let loot={items:[],n:0,open:0,xp:0,eggs:0,scales:0,last:'',paid:false};
 function freeCell(){let c;do{c=[Math.random()*N|0,Math.random()*N|0]}while((c[1]===10&&c[0]>2&&c[0]<15)||loot.items.some(p=>Math.abs(p[0]-c[0])+Math.abs(p[1]-c[1])<3)||(snake||[]).some(p=>p[0]===c[0]&&p[1]===c[1]));return c}
 function initBonus(){
- loot={items:[],n:0,open:0,xp:0,eggs:0,scales:0,last:'',paid:false};if(!isBonus())return;
+ loot={items:[],n:0,open:0,xp:0,eggs:0,scales:0,last:'',paid:false,found:[],fx:[]};if(!isBonus())return;
  if(LEVELS[level].bonus!=='treasure'){for(let i=0;i<9;i++)loot.items.push(freeCell());return}
  // poklad: spousta truhel po celé mapě, ale plné jsou jen tři (třetí údaj políčka je jejich výhra)
  for(let t=0;t<4000&&loot.items.length<36;t++){const c=[Math.random()*N|0,Math.random()*N|0];
@@ -832,7 +850,7 @@ function bonusStep(h){
  if(k<0)snake.pop();
  else{const gift=loot.items.splice(k,1)[0][2];
   if(feast){loot.n++;score++;snd('eat');loot.items.push(freeCell());if(!test&&LEVELS[level].bonus==='feast'){me.mice++;saveMe()}}
-  else if(gift){loot[gift[0]]+=gift[1];loot.last=gift[2];loot.open++;snd('gold')}
+  else if(gift){loot[gift[0]]+=gift[1];loot.last=gift[2];loot.open++;loot.found.push(gift[2]);loot.fx.push({c:h,t:performance.now(),txt:gift[2]});snd('gold')}
   else{snake.pop();loot.last='prázdná 💨';snd('block')}}
  forestStep(h);
  if(feast?clock>=30000:loot.open>=3||clock>=45000){finishBonus();return}
@@ -843,11 +861,21 @@ function finishBonus(){
  gotStars=LEVELS[level].bonus!=='treasure'?1+(loot.n>=10)+(loot.n>=18):Math.max(1,loot.open);
  if(first){loot.paid=true;if(LEVELS[level].bonus!=='treasure'){loot.xp=loot.n*2;loot.eggs=1+Math.floor(loot.n/10);loot.scales=loot.n}earn(loot.xp,loot.scales,loot.eggs)}
  if(!test){if(gotStars>(stars[level]||0)){earn(0,3*(gotStars-(stars[level]||0)));stars[level]=gotStars;LS.setItem('had-stars',JSON.stringify(stars))}done=Math.max(done,level+1);save('had-done',done);countWin()}
- snd('win');cancelAnimationFrame(raf);bonusInfo();draw(1);overlay('Bonus hotový!');result('Bonus hotový!');
+ snd('win');cancelAnimationFrame(raf);bonusInfo();
+ // poslední truhla: nejdřív doběhne záblesk, teprve potom výsledek
+ const end=performance.now()+(loot.fx.length?900:0),fin=()=>{draw(1);if(performance.now()<end){raf=requestAnimationFrame(fin);return}raf=0;overlay('Bonus hotový!');result('Bonus hotový!')};fin();
+}
+// záblesk u plné truhly: kroužek, pár jisker a stoupající výhra
+function drawLootFx(){
+ if(!loot.fx||!loot.fx.length)return;const now=performance.now();loot.fx=loot.fx.filter(e=>now-e.t<900);
+ for(const e of loot.fx){const k=(now-e.t)/900,u=e.c[0]*S+10,v=e.c[1]*S+10,tx=Math.max(34,Math.min(366,u)),ty=Math.max(22,v-14-k*22);
+  x.save();x.globalAlpha=1-k*k;x.strokeStyle='#fde047';x.lineWidth=2;x.beginPath();x.arc(u,v,8+k*24,0,7);x.stroke();
+  for(let i=0;i<8;i++){const a=i*.785,r=10+k*26;dot(u+Math.cos(a)*r,v+Math.sin(a)*r,2.5*(1-k)+.5,'#fff3b0')}
+  x.font='bold 18px Fredoka,system-ui';x.textAlign='center';x.lineWidth=4;x.strokeStyle='#3b2a06';x.strokeText(e.txt,tx,ty);x.fillStyle='#fde047';x.fillText(e.txt,tx,ty);x.restore()}
 }
 let clock=0,extra=null,cheeseUntil=0,darkUntil=0,stormUntil=0,sick=null,darkFood=false,darkExpire=0,portals=[],usedSkill=false,gotStars=0,failText='Konec hry';
 let stars={};try{stars=JSON.parse(LS.getItem('had-stars'))||{}}catch(e){}
-function newRound(){initBonus();clock=0;extra=null;cheeseUntil=0;darkUntil=0;stormUntil=0;sick=null;dm=[];fx=null;darkFood=false;usedSkill=false;gotStars=0;failText='Konec hry';
+function newRound(){gm=null;initBonus();clock=0;extra=null;cheeseUntil=0;darkUntil=0;stormUntil=0;sick=null;dm=[];fx=null;darkFood=false;usedSkill=false;gotStars=0;failText='Konec hry';
  const L=LEVELS[level];portals=[];if(!L||!L.portals)return;
  // dvě díry daleko od sebe, kolem obou volno
  const rk=rocks(),ok=[];
@@ -1333,7 +1361,7 @@ function result(title){
  if(!test&&level>=0&&won)track('mise-'+(level+1));if(level<0&&daily)track('denni-vyzva');
  shareMsg=shareText();document.getElementById('share').textContent='📤 Poslat kamarádovi';
  document.getElementById('rtitle').textContent=title;
- document.getElementById('rstats').innerHTML=level<0&&daily?'Denní výzva<br>Body: '+score+'<br>Dnes nejlepší: '+dayBest(daily)+(dailyPrize?'<br>🎁 🥚 +1 a  +20':''):level<0?DIFFS[diff].name+'<br>Body: '+score+'<br>Rekord '+(fskills?'se skilly':'bez skillů')+': '+myRecs()[diff]+(newRec?'<br>🏆 Nový rekord!':'')+(test?'':'<br>XP: +'+got.xp+' · Hadí zuby: +'+got.scales+'<br><small>Dnes z Free game: '+freeDay().s+'/'+FREE_CAP.s+' zubů</small>'):isBonus()?'<div style="font-size:34px">'+'⭐'.repeat(gotStars)+'<span style="opacity:.25;filter:grayscale(1)">'+'⭐'.repeat(3-gotStars)+'</span></div>'+(LEVELS[level].bonus!=='treasure'?(LEVELS[level].bonus==='feast'?'Snězeno myší: ':'Nasbíráno hřibů: ')+loot.n+'<br><small>⭐⭐ od 10 · ⭐⭐⭐ od 18</small><br>':'Nalezené plné truhly: '+loot.open+'/3<br>')+(loot.paid?'XP: +'+got.xp+'<br>🥚 Vajíčka: +'+got.eggs+'<br> Hadí zuby: +'+got.scales:'<small>Odměna za bonus je jen napoprvé.</small>'+(got.scales?'<br> Zuby za hvězdy: +'+got.scales:'')):(won?'<div style="font-size:34px">'+'⭐'.repeat(gotStars)+'<span style="opacity:.25;filter:grayscale(1)">'+'⭐'.repeat(3-gotStars)+'</span></div><small>'+(clock>LEVELS[level].par*1000?'⭐⭐ do '+LEVELS[level].par+' s (teď '+Math.ceil(clock/1000)+' s)':usedSkill?'⭐⭐⭐ až bez skillu':'Čas '+Math.ceil(clock/1000)+' s')+'</small><br>':'')+(won&&!got.scales&&!test?'<small>Za tyhle hvězdy už odměnu máš.</small><br>':'')+'XP: +'+got.xp+'<br>🥚 Vajíčka: +'+got.eggs+'<br> Hadí zuby: +'+got.scales;
+ document.getElementById('rstats').innerHTML=level<0&&daily?'Denní výzva<br>Body: '+score+'<br>Dnes nejlepší: '+dayBest(daily)+(dailyPrize?'<br>🎁 🥚 +1 a  +20':''):level<0?DIFFS[diff].name+'<br>Body: '+score+'<br>Rekord '+(fskills?'se skilly':'bez skillů')+': '+myRecs()[diff]+(newRec?'<br>🏆 Nový rekord!':'')+(test?'':'<br>XP: +'+got.xp+' · Hadí zuby: +'+got.scales+'<br><small>Dnes z Free game: '+freeDay().s+'/'+FREE_CAP.s+' zubů</small>'):isBonus()?'<div style="font-size:34px">'+'⭐'.repeat(gotStars)+'<span style="opacity:.25;filter:grayscale(1)">'+'⭐'.repeat(3-gotStars)+'</span></div>'+(LEVELS[level].bonus!=='treasure'?(LEVELS[level].bonus==='feast'?'Snězeno myší: ':'Nasbíráno hřibů: ')+loot.n+'<br><small>⭐⭐ od 10 · ⭐⭐⭐ od 18</small><br>':'Nalezené plné truhly: '+loot.open+'/3<br>'+(loot.found&&loot.found.length?'V truhlách: '+loot.found.join(' · ')+'<br>':''))+(loot.paid?'XP: +'+got.xp+'<br>🥚 Vajíčka: +'+got.eggs+'<br> Hadí zuby: +'+got.scales:'<small>Odměna za bonus je jen napoprvé, tuhle už máš.</small>'+(got.scales?'<br> Zuby za hvězdy: +'+got.scales:'')):(won?'<div style="font-size:34px">'+'⭐'.repeat(gotStars)+'<span style="opacity:.25;filter:grayscale(1)">'+'⭐'.repeat(3-gotStars)+'</span></div><small>'+(clock>LEVELS[level].par*1000?'⭐⭐ do '+LEVELS[level].par+' s (teď '+Math.ceil(clock/1000)+' s)':usedSkill?'⭐⭐⭐ až bez skillu':'Čas '+Math.ceil(clock/1000)+' s')+'</small><br>':'')+(won&&!got.scales&&!test?'<small>Za tyhle hvězdy už odměnu máš.</small><br>':'')+'XP: +'+got.xp+'<br>🥚 Vajíčka: +'+got.eggs+'<br> Hadí zuby: +'+got.scales;
  if(pending())document.getElementById('rstats').innerHTML+='<br><small style="color:#fca5a5">🔴 V profilu čeká odměna za level</small>';
  if(prof.newS.length+prof.newF.length)document.getElementById('rstats').innerHTML+='<br><small style="color:#fca5a5">🔴 Nový skin čeká v menu Skiny</small>';
  document.getElementById('again').textContent=won&&level>=0&&level<LEVELS.length-1?'▶ Další mise':'🔁 Opakovat';
@@ -1344,7 +1372,7 @@ const HELP=[
 'Po nárazu spustí minihru. Pochytej v časovém limitu všechny myši a had přežije. Funguje sama.',
 'Na chvíli zpomalí hada. Spouští se tlačítkem 🐢 a pak se musí znovu nabít.',
 'Zkrátí hada (nejméně na 4 dílky). Na zemi zůstane na 15 s stará kůže. Myš, která do ní vleze, dá dvojnásobek. Spouští se tlačítkem ✂️ a pak se musí znovu nabít.',
-'Občas se místo bílé myši objeví zlatá, za kterou je bonus XP a hadích zubů (v misi se připíše, když získáš novou hvězdu). Po 6 s uteče. Funguje sama.'];
+'Občas se vedle bílé myši objeví i zlatá, za kterou je bonus XP a hadích zubů (v misi se připíše, když získáš novou hvězdu). Po 6 s uteče. Funguje sama.'];
 const opened=new Set();
 function campaign(){
  claim();const $=i=>document.getElementById(i),rest=prof.xp%50;
@@ -1759,10 +1787,10 @@ function snakeBox(p){
  return out;
 }
 function draw(p=1){
- x.drawImage(bg,0,0);drawGlint();drawSand();drawGround();drawRocks();drawExtras();drawHusk();drawSpikes();isBonus()?drawBonus():mouse();drawSick();if(level<0&&daily)drawDaily();fxDraw();drawToad();drawBoss();drawBoar(p);
+ x.drawImage(bg,0,0);drawGlint();drawSand();drawGround();drawRocks();drawExtras();drawHusk();drawSpikes();isBonus()?drawBonus():mouse();drawGold();drawSick();if(level<0&&daily)drawDaily();fxDraw();drawToad();drawBoss();drawBoar(p);
  const box=snakeBox(p);
  for(let i=box.i0;i<=box.i1;i++)for(let j=box.j0;j<=box.j1;j++){x.save();x.translate(i*400,j*400);snakeAt(p);x.restore()}
- drawFence();drawEagle();drawStorm();drawDark();drawFlip();
+ drawFence();drawLootFx();drawEagle();drawStorm();drawDark();drawFlip();
 }
 function start(){
  if(!test)trackStart();
@@ -2213,7 +2241,7 @@ function step(){
  {const k=portals.findIndex(p=>p[0]===h[0]&&p[1]===h[1]);if(k>=0&&!(out&&!LEVELS[level].wrap)){h=[...portals[1-k]];snd('item')}}
  if(isBonus()){bonusStep(h);return}
  const eat=(h[0]===food[0]&&h[1]===food[1])||caughtLate(h);
- const ill=!!sick&&same(h,sick.p),dk=level<0&&daily?dm.findIndex(m=>same(m.p,h)):-1,grow=(eat&&!item)||ill||dk>=0,body=grow?snake:snake.slice(0,-1);
+ const ill=!!sick&&same(h,sick.p),dk=level<0&&daily?dm.findIndex(m=>same(m.p,h)):-1,eatG=level>=0&&onGold(h),grow=(eat&&!item)||ill||dk>=0||eatG,body=grow?snake:snake.slice(0,-1);
  if((out&&!LEVELS[level].wrap)||onBoss(h)||onBoar(h)||rocks().some(p=>p[0]===h[0]&&p[1]===h[1])||body.some(p=>p[0]===h[0]&&p[1]===h[1])){
   if(hurt()){loop();return}
   if(heads>0){heads--;show();cancelAnimationFrame(raf);raf=0;draw(1);rescue();return}
@@ -2224,6 +2252,9 @@ if(eat)snd(item?'item':gold?'gold':'eat');
  if(!test){me.time+=dur/1000;if(eat&&!item){me.mice++;if(gold)me.gold++;saveMe()}}
  if(dk>=0)eatDaily(dk);
  else if(ill){sick=null;score++;const g=goldStats(prof.sk[3]),k=inHusk(h)?2:1;if(!test){me.mice++;saveMe()}pot.xp+=g.xp*k;pot.scales+=g.scales*k;if(LEVELS[level].desert)stormUntil=clock+5000;else darkUntil=clock+5000;snd('boss');show()}
+ else if(eatG){gm=null;const g=goldStats(prof.sk[3]),k=inHusk(h)?2:1;snd('gold');if(!test){me.mice++;me.gold++;saveMe()}
+  if(!eagle){score+=boar?(boarMouse(),0):LEVELS[level].goldRush?2:1}else{eagle.mice++;if(eagle.mice%3===0)eagle.shield=5000;if(eagle.mice%5===0)eagle.frenzy=world+35}
+  pot.xp+=g.xp*k;pot.scales+=g.scales*k;if(inHusk(h))husk=[];show()}
  else if(eat&&item){if(item==='shield')heads++;else if(item==='calm')calms++;else sheds++;snake.pop();calmLabel();place();show()}
  else if(eat&&level<0){mice++;score+=(gold?15:10)*(inHusk(h)?2:1);if(!test)me.fp=(me.fp||0)+(gold?15:10)*(inHusk(h)?2:1);if(inHusk(h))husk=[];if(score>myRecs()[diff]){myRecs()[diff]=score;newRec=true;saveFree()}freePay();place();show()}
  else if(eat){if(!eagle){score+=boar?(boarMouse(),0):(gold&&LEVELS[level].goldRush)||darkFood?2:1;if(darkFood){darkUntil=clock+5000;snd('boss')}}else{eagle.mice++;if(eagle.mice%3===0)eagle.shield=5000;if(eagle.mice%5===0)eagle.frenzy=world+35}if(gold){const g=goldStats(prof.sk[3]),k=inHusk(h)?2:1;pot.xp+=g.xp*k;pot.scales+=g.scales*k}if(inHusk(h))husk=[];show();place()}else snake.pop();
@@ -2244,7 +2275,7 @@ if(eat)snd(item?'item':gold?'gold':'eat');
  if((darkFood&&clock>darkExpire)||(gold&&performance.now()>goldUntil)||(item&&performance.now()>itemUntil))place(true);
  if(level<0&&daily){show();if(clock>=60000){failText='Čas vypršel';die();return}}
  if(sick&&clock>sick.until)sick=null;
- creep();if(level<0&&daily)scurryDaily();else scurry();moveBoss();
+ creep();if(level<0&&daily)scurryDaily();else{scurry();goldScurry()}moveBoss();
  if(moveEagle()){if(heads>0){heads--;show();cancelAnimationFrame(raf);raf=0;draw(1);rescue();return}die();return}
  if(level>=0&&LEVELS[level].limit&&clock>=LEVELS[level].limit*1000){failText='Čas vypršel';die();return}
  if(level>=0)show();
@@ -2937,8 +2968,9 @@ addEventListener('resize',nyMenu);
 setTimeout(nyMenu,1500);if(document.fonts)document.fonts.ready.then(nyMenu);
 // ---------- co je nového a aktualizace ----------
 // při každé nové verzi: zvednout VERSION a přidat záznam na začátek NOTES
-const VERSION='1.22';
+const VERSION='1.23';
 const NOTES=[
+{v:'1.23',date:'30. 12. 2026',added:['✨ Záblesk, když najdeš plnou truhlu','🎁 Po bonusu vidíš, co v truhlách bylo'],changed:['🐭 V kampani je zlatá myš navíc vedle bílé, ne místo ní']},
 {v:'1.22',date:'30. 12. 2026',added:['🐭 V denní výzvě se část myší hýbe'],changed:['✨ Zlaté myši v denní výzvě po 6 vteřinách zbělají']},
 {v:'1.21',date:'30. 12. 2026',added:[],changed:['🏆 Rekordy Free game začínají všem od nuly, se skilly i bez nich']},
 {v:'1.20',date:'30. 12. 2026',added:['↺ V nastavení je tlačítko Výchozí nastavení'],changed:['🛡️ Rekordy Free game se počítají zvlášť se skilly a bez nich','Čitelnější text na Denní výzvě','Větší tlačítka a posuvníky','Kontrola uložených dat']},
