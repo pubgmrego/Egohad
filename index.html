@@ -444,7 +444,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',sta
 <button id="cloudbtn">☁️ Přihlásit a ukládat postup</button>
 <button data-go="wheel" id="wheelbtn" aria-label="Kolo štěstí">🎡</button>
 <button data-go="social" id="msgbtn" aria-label="Zprávy">✉️</button>
-<button id="vcorner">verze 1.15 (beta) · co je nového</button>
+<button id="vcorner">verze 1.16 (beta) · co je nového</button>
 <button id="updbtn"></button>
 <button data-go="settings" id="gear" aria-label="Nastavení">⚙️</button></div>
 <div id="tasks" class="screen"><h1>Úkoly</h1>
@@ -487,6 +487,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',sta
 <div class="card wide"><b>Statistiky</b><div id="stats"></div></div>
 <div class="card wide"><b>Rekordy Free game</b><div id="mrecs"></div></div>
 <div class="card wide" id="acc"><b>☁️ Účet</b><div id="atxt"></div><button id="alogin">Přihlásit přes Google</button><button id="alogout">Odhlásit</button><button id="adel" style="background:#7f1d1d;display:none">Smazat účet</button><div id="adelbox" style="display:none"><small>Smaže se účet, postup v cloudu, žebříček, přátelé i zprávy. <b>Nejde to vrátit.</b> Postup v tomhle telefonu zůstane. Google tě požádá o ověření.</small><button id="adelyes" class="abtn" style="background:#dc2626">Ano, smazat navždy</button><button id="adelno" class="abtn">Nechat být</button></div><small>Po přihlášení se k tvému Google účtu uloží jméno, e-mail a postup ve hře. Ostatní v žebříčku uvidí jen přezdívku, obrázek a rekordy. Zprávy s přáteli se ukládají na server.</small></div>
+<button id="wipe" style="font-size:15px;background:#7f1d1d">Resetovat hru</button>
 <button id="mback">← Zpět</button></div>
 <div id="shop" class="screen"><h1>Obchod</h1>
 <div id="wallet2"></div>
@@ -512,8 +513,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',sta
 <div id="skills" style="display:flex;flex-direction:column;gap:6px"></div>
 <div id="testlabel" style="font-size:14px;color:#9ca3af">Test misí (skilly na max)</div>
 <div id="testgrid" style="display:grid;grid-template-columns:repeat(5,52px);gap:6px"></div>
-<button data-go="play">← Zpět</button>
-<button id="wipe" style="font-size:15px;width:auto;background:#7f1d1d">Resetovat kampaň</button></div>
+<button data-go="play">← Zpět</button></div>
 <div id="settings" class="screen"><h1>Nastavení</h1>
 <div class="card" style="width:240px"><div class="row"><b id="vlabel"></b><b id="vpct"></b></div>
 <input id="vol" type="range" min="0" max="100" step="5" aria-label="Hlasitost zvuků">
@@ -524,7 +524,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',sta
 <div class="card" style="width:240px;box-sizing:border-box;text-align:center"><b>Ovládání</b><div style="display:flex;flex-direction:column;gap:10px;margin:10px 0 6px"><button id="cswipe">👆 Tahem</button><button id="cpad">🎮 Tlačítka</button><button id="cduo">🙌 Dvě ruce</button><button id="cjoy">🕹️ Joystick</button></div><small id="chint"></small></div>
 <button id="notesbtn">📰 Co je nového</button>
 <button data-go="privacy">🔒 Soukromí</button>
-<small id="ver">Had · verze 1.15 (beta)</small>
+<small id="ver">Had · verze 1.16 (beta)</small>
 <button data-go="menu">← Zpět</button></div>
 <div id="privacy" class="screen"><h1>Soukromí</h1>
 <div class="card wide" style="max-height:62vh;overflow-y:auto;text-align:left;font-size:14px;line-height:1.45;overscroll-behavior:contain">
@@ -568,7 +568,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',sta
 <div id="joy" aria-label="Joystick"><i>▲</i><i>▶</i><i>▼</i><i>◀</i><b></b></div>
 <div id="bottom"><span style="margin-right:auto;display:flex;gap:6px"><button id="calm"></button><button id="shed"></button></span><button id="start">Hrát</button></div>
 </div>
-<div id="confirm"><div class="card">Určitě chceš vymazat kampaň?<button id="yes" style="background:#b91c1c">Ano</button><button id="no">Ne</button></div></div>
+<div id="confirm"><div class="card">Opravdu resetovat hru?<small style="display:block;font-size:14px;margin-top:8px">Přijdeš o levely, mise, skiny, plochy, rámečky, vajíčka, zuby, úkoly i statistiky. Zůstanou rekordy Free game a přezdívka. Nejde to vrátit.</small><button id="yes" style="background:#b91c1c">Ano, resetovat</button><button id="no">Ne</button></div></div>
 <div id="rewards"><div class="card">Odměny za level<div id="rset"></div><div id="rlist" style="display:flex;overflow-x:auto;margin:14px 0;padding-bottom:8px"></div><button id="takeall" style="background:#16a34a;margin-bottom:12px"></button><button id="rclose">Zavřít</button></div></div>
 <div id="mini"></div>
 <div id="fxname"></div>
@@ -2004,7 +2004,11 @@ document.getElementById('mecard').onclick=rewards;
 function die(){fx=null;if(level<0&&daily)finishDaily();else if(level<0&&!test&&score>0)addTop(diff,score);live=false;if(!test)saveMe();buzz([200,80,300]);snd('crash');cancelAnimationFrame(raf);raf=0;draw(1);result(failText);x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,0,400,400);x.fillStyle='#fff';x.font='32px Fredoka,system-ui';x.textAlign='center';x.fillText(failText,200,205)}
 // Tvrdá hlava: počet myší a čas na chycení podle úrovně (1–10)
 const headStats=l=>({mice:l<4?10:l<8?8:6,time:[5,5.5,6,5,5.3,5.7,6,5,5.5,6][l-1],saves:l<4?1:l<8?2:3});
-let miniT;
+let miniT,miniEnd=0,miniLeft=0,miniAll=0;
+function miniRun(ms){
+ miniEnd=performance.now()+ms;const bar=document.getElementById('mtime');bar.style.transition='none';bar.style.width=(100*ms/miniAll)+'%';bar.offsetWidth;bar.style.transition='width '+ms+'ms linear';bar.style.width='0';
+ miniT=setTimeout(()=>{document.getElementById('mini').style.display='none';die()},ms);
+}
 function rescue(){
  usedSkill=true;
  snd('rescue');
@@ -2016,8 +2020,7 @@ function rescue(){
  cells.forEach(c=>{const m=document.createElement('button');m.className='mm';m.textContent='🐁';
   m.style.left=(c%5*20+Math.random()*4)+'%';m.style.top=(12+Math.floor(c/5)*17+Math.random()*3)+'%';
   m.onpointerdown=()=>{snd('eat');m.remove();if(--left===0){clearTimeout(miniT);box.style.display='none';escape();count(3)}};box.appendChild(m)});
- const bar=document.getElementById('mtime');bar.offsetWidth;bar.style.transition='width '+st.time+'s linear';bar.style.width='0';
- miniT=setTimeout(()=>{box.style.display='none';die()},st.time*1000);
+ miniAll=st.time*1000;miniRun(miniAll);
 }
 // po záchraně vybere směr s nejdelší volnou cestou (nikdy ne zpátky do krku)
 function escape(){
@@ -2302,14 +2305,14 @@ function showPause(sure){document.getElementById('pmain').style.display=sure?'no
 function pause(){
  if(!live||pausedAt)return false;
  pausedAt=performance.now();clearTimeout(timer);cancelAnimationFrame(raf);raf=0;
- const m=document.getElementById('mini');pausedMini=m.style.display==='block';if(pausedMini){clearTimeout(miniT);m.style.display='none'}
+ const m=document.getElementById('mini');pausedMini=m.style.display==='block';if(pausedMini){clearTimeout(miniT);miniLeft=Math.max(300,miniEnd-performance.now());m.style.display='none'}
  return true;
 }
 function resume(){
  closePause();if(!pausedAt)return;
  const d=performance.now()-pausedAt+2100;pausedAt=0;
  goldUntil+=d;itemUntil+=d;huskUntil+=d;if(calmUntil)calmUntil+=d;if(calmReady)calmReady+=d;if(shedReady)shedReady+=d;
- if(pausedMini)rescue();else count(3);
+ if(pausedMini){document.getElementById('mini').style.display='block';miniRun(miniLeft)}else count(3);
 }
 document.getElementById('pausebtn').onclick=()=>{fromBar=false;if(pause())showPause(false)};
 document.getElementById('resume').onclick=resume;
@@ -2332,7 +2335,17 @@ document.getElementById('again').onclick=()=>{if(won&&level<LEVELS.length-1)leve
 const ask=v=>document.getElementById('confirm').classList.toggle('on',v);
 document.getElementById('wipe').onclick=()=>ask(true);
 document.getElementById('no').onclick=()=>ask(false);
-document.getElementById('yes').onclick=()=>{done=0;save('had-done',0);stars={};save('had-stars','{}');Object.assign(prof,{xp:0,eggs:0,claimed:0,sk:[0,0,0,0]});store();ask(false);campaign()};
+document.getElementById('yes').onclick=async()=>{
+ ask(false);
+ // zůstávají jen rekordy Free game, přezdívka a dnešní využité zatočení a denní výzva
+ const w=prof.wheel;
+ save('had-done',0);save('had-stars','{}');save('had-tasks','{}');save('had-skin2',0);save('had-floor2',0);
+ save('had-prof',JSON.stringify({xp:0,eggs:0,scales:0,sk:[0,0,0,0],own:[0],floors:[0],own2:[0],floors2:[0],frames:[0],newS:[],newF:[],claimed:0,paid:0,...(w?{wheel:{d:w.d,n:w.n,checked:w.checked}}:{})}));
+ save('had-me',JSON.stringify({nick:me.nick,ava:0,frame:0,games:0,mice:0,gold:0,time:0,top:me.top,daily:me.daily}));
+ try{localStorage.setItem('had-locks','off')}catch(e){}
+ if(window.board&&board.reset)await Promise.race([board.reset(),new Promise(r=>setTimeout(r,4000))]);
+ location.reload();
+};
 document.getElementById('profile').onclick=rewards;
 document.getElementById('rclose').onclick=()=>document.getElementById('rewards').classList.remove('on');
 const back=()=>go(daily?'dailyset':level<0?'freeset':'campaign');
@@ -2462,6 +2475,8 @@ const FB={apiKey:'AIzaSyDzc20mau6ewY4oNml555nIXPiqTc_cQHQ',authDomain:'had-game-
  }
  let winBusy=false;
  window.board={
+  // po resetu hry: pošle vynulovaný postup do účtu a smaže starý řádek v žebříčku (rekordy se zapíšou znovu)
+  async reset(){if(!user||TEST||frozen)return;try{await fs.deleteDoc(fs.doc(db,'board',user.uid));sent=''}catch(e){}await push()},
   async winner(){
    if(!user||TEST||frozen||winBusy||live)return;winBusy=true;
    try{let won=0;
@@ -2805,9 +2820,10 @@ addEventListener('resize',nyMenu);
 setTimeout(nyMenu,1500);if(document.fonts)document.fonts.ready.then(nyMenu);
 // ---------- co je nového a aktualizace ----------
 // při každé nové verzi: zvednout VERSION a přidat záznam na začátek NOTES
-const VERSION='1.15';
+const VERSION='1.16';
 const NOTES=[
-{v:'1.15',date:'30. 12. 2026',added:['🐍 Nové logo hada (na Silvestra s čepičkou)'],changed:['🎨 Vlastní ikony místo emotikonů']},
+{v:'1.16',date:'30. 12. 2026',added:['🔄 Reset hry najdeš v profilu'],changed:['Reset smaže celý postup, rekordy Free game zůstanou','Pauza v záchranné minihře už neobnoví čas']},
+ {v:'1.15',date:'30. 12. 2026',added:['🐍 Nové logo hada (na Silvestra s čepičkou)'],changed:['🎨 Vlastní ikony místo emotikonů']},
  {v:'1.14',date:'30. 12. 2026',added:['🔥 Série dní v denní výzvě s odměnou každý 7. den'],changed:['Tlačítko Zpět v telefonu už hru nezavírá','Nováček začíná rovnou misí 1','Na šířku hra poprosí o otočení telefonu']},
  {v:'1.13',date:'30. 12. 2026',added:['🔓 Nováčkům se hra odemyká postupně'],changed:['📅 Denní výzva je na hlavní ploše']},
  {v:'1.12',date:'30. 12. 2026',added:['🔒 Stránka Soukromí v nastavení','🗑️ Smazání účtu v profilu']},
