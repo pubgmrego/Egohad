@@ -56,6 +56,16 @@ button.locked::after{display:none!important}
 #result .card{width:260px;text-align:center;font-size:20px;padding:18px}
 #result button{width:100%;margin-top:10px}
 #bottom button:disabled{opacity:.4}
+#welcome{display:none;position:fixed;inset:0;background:rgba(6,9,18,.93);align-items:center;justify-content:center;z-index:30;overflow-y:auto}
+#welcome.on{display:flex}
+#welcome .card{width:min(84vw,300px);text-align:center;padding:20px 16px;margin:auto}
+#welcome button{width:100%;margin-top:14px}
+#welcome small{display:block;font-size:14px;margin-top:6px;color:#d1d5db;line-height:1.4}
+#nickbox{display:none;position:fixed;inset:0;background:rgba(6,9,18,.95);align-items:center;justify-content:center;z-index:31;overflow-y:auto}
+#nickbox.on{display:flex}
+#nickbox .card{width:min(84vw,300px);text-align:center;padding:20px 16px;margin:auto}
+#nickbox input,#nickbox button{width:100%;box-sizing:border-box;margin-top:12px}
+#nickbox input{font:600 20px Fredoka,system-ui;text-align:center;padding:10px;border-radius:999px;border:2px solid #4b5563;background:#111827;color:#fff}
 #confirm{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);align-items:center;justify-content:center;z-index:6}
 #confirm.on{display:flex}
 #confirm .card{width:260px;text-align:center;font-size:20px;padding:18px}
@@ -444,7 +454,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',sta
 <button id="cloudbtn">☁️ Přihlásit a ukládat postup</button>
 <button data-go="wheel" id="wheelbtn" aria-label="Kolo štěstí">🎡</button>
 <button data-go="social" id="msgbtn" aria-label="Zprávy">✉️</button>
-<button id="vcorner">verze 1.17 (beta) · co je nového</button>
+<button id="vcorner">verze 1.18 (beta) · co je nového</button>
 <button id="updbtn"></button>
 <button data-go="settings" id="gear" aria-label="Nastavení">⚙️</button></div>
 <div id="tasks" class="screen"><h1>Úkoly</h1>
@@ -524,7 +534,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',sta
 <div class="card" style="width:240px;box-sizing:border-box;text-align:center"><b>Ovládání</b><div style="display:flex;flex-direction:column;gap:10px;margin:10px 0 6px"><button id="cswipe">👆 Tahem</button><button id="cpad">🎮 Tlačítka</button><button id="cduo">🙌 Dvě ruce</button><button id="cjoy">🕹️ Joystick</button></div><small id="chint"></small></div>
 <button id="notesbtn">📰 Co je nového</button>
 <button data-go="privacy">🔒 Soukromí</button>
-<small id="ver">Had · verze 1.17 (beta)</small>
+<small id="ver">Had · verze 1.18 (beta)</small>
 <button data-go="menu">← Zpět</button></div>
 <div id="privacy" class="screen"><h1>Soukromí</h1>
 <div class="card wide" style="max-height:62vh;overflow-y:auto;text-align:left;font-size:14px;line-height:1.45;overscroll-behavior:contain">
@@ -568,6 +578,12 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',sta
 <div id="joy" aria-label="Joystick"><i>▲</i><i>▶</i><i>▼</i><i>◀</i><b></b></div>
 <div id="bottom"><span style="margin-right:auto;display:flex;gap:6px"><button id="calm"></button><button id="shed"></button></span><button id="start">Hrát</button></div>
 </div>
+<div id="welcome" role="dialog" aria-label="Vítej"><div class="card"><b style="font-size:26px">🐍 Vítej v Hadovi!</b>
+<button id="wlogin" style="background:#15803d">Přihlásit se přes Google</button><small>Registrace není potřeba, stačí Google účet. Postup se ti uloží a uvidíš žebříčky a přátele. Ukládá se jméno a e-mail z Googlu.</small>
+<button id="wguest">Hrát jako host</button><small>Postup zůstane jen v tomhle telefonu. Přihlásit se můžeš kdykoli v profilu.</small></div></div>
+<div id="nickbox" role="dialog" aria-label="Přezdívka"><div class="card"><b style="font-size:24px">Vyber si přezdívku</b><small style="display:block;margin-top:6px;color:#d1d5db">Uvidí ji ostatní. Každý hráč má svoji.</small>
+<input id="nickin" maxlength="14" placeholder="Tvoje přezdívka" autocomplete="off" aria-label="Nová přezdívka"><div id="nickmsg" style="min-height:20px;margin-top:8px;color:#fca5a5;font-size:14px"></div>
+<button id="nickok" style="background:#15803d">Uložit</button><button id="nickout" style="font-size:15px">Odhlásit se</button></div></div>
 <div id="confirm"><div class="card">Opravdu resetovat hru?<small style="display:block;font-size:14px;margin-top:8px">Přijdeš o levely, mise, skiny, plochy, rámečky, vajíčka, zuby, úkoly i statistiky. Zůstanou rekordy Free game a přezdívka. Nejde to vrátit.</small><button id="yes" style="background:#b91c1c">Ano, resetovat</button><button id="no">Ne</button></div></div>
 <div id="rewards"><div class="card">Odměny za level<div id="rset"></div><div id="rlist" style="display:flex;overflow-x:auto;margin:14px 0;padding-bottom:8px"></div><button id="takeall" style="background:#16a34a;margin-bottom:12px"></button><button id="rclose">Zavřít</button></div></div>
 <div id="mini"></div>
@@ -2566,11 +2582,50 @@ const FB={apiKey:'AIzaSyDzc20mau6ewY4oNml555nIXPiqTc_cQHQ',authDomain:'had-game-
   if(!web||auth||loading)return;loading=true;
   try{const[app,a,f]=await Promise.all([import(CDN+'app.js'),import(CDN+'auth.js'),import(CDN+'firestore.js')]);
    const x2=app.initializeApp(FB);fa=a;fs=f;db=f.getFirestore(x2);auth=a.getAuth(x2);provider=new a.GoogleAuthProvider();
-   a.onAuthStateChanged(auth,u=>{user=u;state='';view();redraw();social.user();if(u)sync().then(()=>board.winner())});say('')}
+   a.onAuthStateChanged(auth,u=>{user=u;state='';if(u)welcomeOff();view();redraw();social.user();nickOn=false;if(!u)$('nickbox').classList.remove('on');if(u)sync().then(()=>{ensureNick();board.winner()})});say('')}
   catch(e){say('Bez připojení k účtu.')}
-  loading=false;
+  loading=false;welcomeBtn();
  }
  $('alogin').onclick=login;
+ // uvítání pro úplně nového hráče: Google účet, nebo host
+ const welcomeOff=()=>{$('welcome').classList.remove('on');try{localStorage.setItem('had-welcome','1')}catch(e){}};
+ function welcomeBtn(){const b=$('wlogin');b.disabled=!auth;b.style.opacity=auth?1:.5;b.textContent=auth?'Přihlásit se přes Google':loading?'Připojuju…':'Bez internetu to teď nejde'}
+ $('wguest').onclick=welcomeOff;$('wlogin').onclick=login;
+ try{if(web&&!TEST&&!localStorage.getItem('had-welcome')&&!done&&!prof.xp&&!me.games){$('welcome').classList.add('on');setTimeout(welcomeBtn,0)}}catch(e){}
+ // ---------- přezdívka: každý účet má svoji jedinečnou ----------
+ let nickOn=false,nickBusy=false;
+ const NMAP={a:/[ÁáÄä]/g,c:/[Čč]/g,d:/[Ďď]/g,e:/[ÉéĚě]/g,i:/[Íí]/g,l:/[ĽľĹĺ]/g,n:/[Ňň]/g,o:/[ÓóÔôÖö]/g,r:/[ŘřŔŕ]/g,s:/[Šš]/g,t:/[Ťť]/g,u:/[ÚúŮůÜü]/g,y:/[Ýý]/g,z:/[Žž]/g};
+ const nkey=n=>Object.entries(NMAP).reduce((s,[c,r])=>s.replace(r,c),n).replace(/[ _.-]/g,'').toLowerCase();
+ const nclean=v=>String(v||'').trim().replace(/ +/g,' ').slice(0,14);
+ const nbad=n=>!/^[A-Za-z0-9ÁáÄäČčĎďÉéĚěÍíĽľĹĺŇňÓóÔôÖöŘřŔŕŠšŤťÚúŮůÜüÝýŽž _.-]{2,14}$/.test(n)||nkey(n).length<2?'Použij 2 až 14 písmen nebo číslic.':nkey(n)==='hrac'?'Tuhle přezdívku použít nejde.':'';
+ const taken='Tuhle přezdívku už má někdo jiný.';
+ // vrátí '' když se povedlo, jinak text chyby
+ async function claim(n){
+  const bad=nbad(n);if(bad)return bad;const uid=user.uid,k=nkey(n);
+  try{const s=await fs.getDoc(fs.doc(db,'nicks',k));if(s.exists()&&s.data().uid!==uid)return taken;
+   const old=await fs.getDoc(fs.doc(db,'mynick',uid));
+   try{await fs.setDoc(fs.doc(db,'nicks',k),{uid,n})}catch(e){return e.code==='permission-denied'?taken:'Nepovedlo se to. Zkontroluj internet.'}
+   await fs.setDoc(fs.doc(db,'mynick',uid),{n,k});
+   if(old.exists()&&old.data().k!==k)try{await fs.deleteDoc(fs.doc(db,'nicks',old.data().k))}catch(e){}
+   return''}catch(e){return'Nepovedlo se to. Zkontroluj internet.'}
+ }
+ function useNick(n){me.nick=n;saveMe();$('nick').value=n;sent='';publish();try{social.show('social')}catch(e){}}
+ async function ensureNick(){
+  if(!user||TEST||frozen)return;const uid=user.uid;
+  try{const m=await fs.getDoc(fs.doc(db,'mynick',uid));if(!user||user.uid!==uid||frozen)return;nickOn=true;
+   if(m.exists()){if(me.nick!==m.data().n)useNick(m.data().n);return}
+   const n=nclean(me.nick);
+   if(n&&!await claim(n))return useNick(n);
+   $('nickin').value=n;$('nickmsg').textContent=n?(nbad(n)||taken):'';$('nickbox').classList.add('on')}
+  catch(e){nickOn=false} // pravidla ve Firebase ještě nejsou nahraná nebo není internet
+ }
+ $('nickok').onclick=async()=>{if(nickBusy||!user)return;nickBusy=true;const n=nclean($('nickin').value);$('nickmsg').textContent='Ověřuju…';
+  const err=await claim(n);$('nickmsg').textContent=err;if(!err){$('nickbox').classList.remove('on');useNick(n)}nickBusy=false};
+ $('nickin').onkeydown=e=>{if(e.key==='Enter')$('nickok').click()};
+ $('nickout').onclick=()=>{$('nickbox').classList.remove('on');$('alogout').click()};
+ const nickType=$('nick').oninput;$('nick').oninput=e=>{if(!user||TEST||!nickOn)nickType.call(e.target,e)};
+ $('nick').onchange=async()=>{if(!user||TEST||!nickOn)return;const n=nclean($('nick').value);if(n===me.nick)return;
+  const err=await claim(n);if(err){$('nick').value=me.nick;return alert(err)}useNick(n)};
  // ---------- smazání účtu ----------
   const codeOfUid=uid=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let h=2166136261,o='';for(let i=0;i<6;i++){for(const c of uid+'#'+i){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}o+=A[(h>>>7)%A.length]}return o};
  {const box=$('adelbox');
@@ -2589,6 +2644,7 @@ const FB={apiKey:'AIzaSyDzc20mau6ewY4oNml555nIXPiqTc_cQHQ',authDomain:'had-game-
    // denní výzva existuje od konce prosince 2026
    for(let d=new Date(2026,11,28),end=Date.now()+864e5;+d<=end;d.setDate(d.getDate()+1))
     await mine(fs.doc(db,'daily',d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),'scores',uid));
+   try{const m=await fs.getDoc(fs.doc(db,'mynick',uid));if(m.exists()){await mine(fs.doc(db,'nicks',m.data().k));await del(fs.doc(db,'mynick',uid))}}catch(e){}
    await mine(fs.doc(db,'codes',codeOfUid(uid)));
    try{const m=await fs.getDoc(fs.doc(db,'mycode',uid));if(m.exists()){await mine(fs.doc(db,'codes',m.data().code));await del(fs.doc(db,'mycode',uid))}}catch(e){}await mine(fs.doc(db,'board',uid));
    // účet se ruší až nakonec a jen když se data opravdu smazala
@@ -2835,9 +2891,10 @@ addEventListener('resize',nyMenu);
 setTimeout(nyMenu,1500);if(document.fonts)document.fonts.ready.then(nyMenu);
 // ---------- co je nového a aktualizace ----------
 // při každé nové verzi: zvednout VERSION a přidat záznam na začátek NOTES
-const VERSION='1.17';
+const VERSION='1.18';
 const NOTES=[
-{v:'1.17',date:'30. 12. 2026',added:[],changed:['Mise 9: zdmi se dá projít','🔒 Máš nový kód kamaráda a žádost bez něj poslat nejde','🔒 Přísnější kontrola žebříčků','🕒 Výzva, kolo a úkoly se řídí časem ze serveru']},
+{v:'1.18',date:'30. 12. 2026',added:['👋 Noví hráči si hned na začátku vyberou přihlášení, nebo hru jako host','🏷️ Po přihlášení si vybereš vlastní přezdívku, dva hráči nemůžou mít stejnou'],changed:[]},
+ {v:'1.17',date:'30. 12. 2026',added:[],changed:['Mise 9: zdmi se dá projít','🔒 Máš nový kód kamaráda a žádost bez něj poslat nejde','🔒 Přísnější kontrola žebříčků','🕒 Výzva, kolo a úkoly se řídí časem ze serveru']},
  {v:'1.16',date:'30. 12. 2026',added:['🔄 Reset hry najdeš v profilu'],changed:['Reset smaže celý postup, rekordy Free game zůstanou','Pauza v záchranné minihře už neobnoví čas']},
  {v:'1.15',date:'30. 12. 2026',added:['🐍 Nové logo hada (na Silvestra s čepičkou)'],changed:['🎨 Vlastní ikony místo emotikonů']},
  {v:'1.14',date:'30. 12. 2026',added:['🔥 Série dní v denní výzvě s odměnou každý 7. den'],changed:['Tlačítko Zpět v telefonu už hru nezavírá','Nováček začíná rovnou misí 1','Na šířku hra poprosí o otočení telefonu']},
