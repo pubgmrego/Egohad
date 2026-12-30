@@ -39,6 +39,7 @@ button.sel{background:#16a34a}
 small{color:#9ca3af}
 #xpbar{height:10px;background:#374151;border-radius:5px;margin:6px 0;overflow:hidden}#xpfill{height:100%;background:#38bdf8}
 #campaign h1{margin:4px 0}
+#adelbox .abtn{display:block;width:100%;margin:8px 0 0}
 #result{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);align-items:center;justify-content:center;z-index:5}
 #result.on{display:flex}
 #result .card{width:260px;text-align:center;font-size:20px;padding:18px}
@@ -373,7 +374,7 @@ body #menu.tight>#cloudbtn{padding:6px 10px;font-size:13px}
 <button id="cloudbtn">☁️ Přihlásit a ukládat postup</button>
 <button data-go="wheel" id="wheelbtn" aria-label="Kolo štěstí">🎡</button>
 <button data-go="social" id="msgbtn" aria-label="Zprávy">✉️</button>
-<button id="vcorner">verze 1.11 (beta) · co je nového</button>
+<button id="vcorner">verze 1.12 (beta) · co je nového</button>
 <button id="updbtn"></button>
 <button data-go="settings" id="gear" aria-label="Nastavení">⚙️</button></div>
 <div id="tasks" class="screen"><h1>Úkoly</h1>
@@ -415,7 +416,7 @@ body #menu.tight>#cloudbtn{padding:6px 10px;font-size:13px}
 <div class="card wide" id="mecard" style="cursor:pointer"><div class="row"><b id="mlvl"></b><span id="mwallet"></span></div><div class="mbar"><div id="mfill"></div></div><small id="mxp"></small></div>
 <div class="card wide"><b>Statistiky</b><div id="stats"></div></div>
 <div class="card wide"><b>Rekordy Free game</b><div id="mrecs"></div></div>
-<div class="card wide" id="acc"><b>☁️ Účet</b><div id="atxt"></div><button id="alogin">Přihlásit přes Google</button><button id="alogout">Odhlásit</button><small>Po přihlášení se k tvému Google účtu uloží jméno, e-mail a postup ve hře. Ostatní v žebříčku uvidí jen přezdívku, obrázek a rekordy. Zprávy s přáteli se ukládají na server.</small></div>
+<div class="card wide" id="acc"><b>☁️ Účet</b><div id="atxt"></div><button id="alogin">Přihlásit přes Google</button><button id="alogout">Odhlásit</button><button id="adel" style="background:#7f1d1d;display:none">Smazat účet</button><div id="adelbox" style="display:none"><small>Smaže se účet, postup v cloudu, žebříček, přátelé i zprávy. <b>Nejde to vrátit.</b> Postup v tomhle telefonu zůstane. Google tě požádá o ověření.</small><button id="adelyes" class="abtn" style="background:#dc2626">Ano, smazat navždy</button><button id="adelno" class="abtn">Nechat být</button></div><small>Po přihlášení se k tvému Google účtu uloží jméno, e-mail a postup ve hře. Ostatní v žebříčku uvidí jen přezdívku, obrázek a rekordy. Zprávy s přáteli se ukládají na server.</small></div>
 <button id="mback">← Zpět</button></div>
 <div id="shop" class="screen"><h1>Obchod</h1>
 <div id="wallet2"></div>
@@ -453,8 +454,24 @@ body #menu.tight>#cloudbtn{padding:6px 10px;font-size:13px}
 <button id="vib"></button>
 <div class="card" style="width:240px;box-sizing:border-box;text-align:center"><b>Ovládání</b><div style="display:flex;flex-direction:column;gap:10px;margin:10px 0 6px"><button id="cswipe">👆 Tahem</button><button id="cpad">🎮 Tlačítka</button><button id="cduo">🙌 Dvě ruce</button><button id="cjoy">🕹️ Joystick</button></div><small id="chint"></small></div>
 <button id="notesbtn">📰 Co je nového</button>
-<small id="ver">Had · verze 1.11 (beta)</small>
+<button data-go="privacy">🔒 Soukromí</button>
+<small id="ver">Had · verze 1.12 (beta)</small>
 <button data-go="menu">← Zpět</button></div>
+<div id="privacy" class="screen"><h1>Soukromí</h1>
+<div class="card wide" style="max-height:62vh;overflow-y:auto;text-align:left;font-size:14px;line-height:1.45;overscroll-behavior:contain">
+<p><b>Kdo hru provozuje</b><br>Kuba Štrobl, autor hry Had. Kontakt: <a href="mailto:egohad@email.cz" style="color:#93c5fd">egohad@email.cz</a></p>
+<p><b>Bez přihlášení</b><br>Postup a nastavení se ukládají jen ve tvém telefonu nebo počítači. Smažeš je vymazáním dat stránky v prohlížeči.</p>
+<p><b>Po přihlášení přes Google</b><br>Na server (Google Firebase) se ukládá tvoje jméno a e-mail z Google účtu a postup ve hře, aby šel obnovit na jiném zařízení.</p>
+<p><b>Co vidí ostatní hráči</b><br>Přezdívku, obrázek, rámeček, rekordy, hvězdičky a skóre z denní výzvy. Jméno z Googlu ani e-mail v žebříčku nejsou.</p>
+<p><b>Přátelé a zprávy</b><br>Kód kamaráda, seznam přátel a zprávy se ukládají na server. Provozovatel má k databázi přístup, neposílej v nich hesla ani citlivé věci.</p>
+<p><b>Počítadlo návštěv</b><br>GoatCounter bez cookies a bez jmen: návštěvy, prohlížeč, systém, velikost obrazovky, země a pár událostí ve hře (start, dohraná mise, sdílení, návrat).</p>
+<p><b>Kde hra běží</b><br>Na GitHub Pages. GitHub i Google při načítání zpracovávají IP adresu.</p>
+<p><b>Proč a jak dlouho</b><br>Údaje slouží jen k fungování hry. Nikomu je neprodáváme. Údaje účtu držíme, dokud účet nesmažeš.</p>
+<p><b>Smazání</b><br>Profil → Účet → Smazat účet. Když to nepůjde, napiš na e-mail výše. Pokud tě jiný hráč zablokoval, záznam o blokování u něj zůstane.</p>
+<p><b>Tvoje práva</b><br>Můžeš chtít vědět, co o tobě máme, nechat to opravit nebo smazat. Stížnost můžeš podat Úřadu pro ochranu osobních údajů (uoou.gov.cz).</p>
+<p><b>Mladší 15 let</b><br>Přihlašuj se jen se souhlasem rodičů.</p>
+</div>
+<button data-go="settings">← Zpět</button></div>
 <div id="freeset" class="screen"><h1>Free game</h1>
 <div id="diffs"></div>
 <div id="ddesc"></div>
@@ -2351,7 +2368,7 @@ const FB={apiKey:'AIzaSyDzc20mau6ewY4oNml555nIXPiqTc_cQHQ',authDomain:'had-game-
  const empty=d=>{const i=info(d);return !i.done&&!i.xp&&!i.games};
  const label=(t,d)=>{const i=info(d);return t+': mise '+Math.min(i.done+1,LEVELS.length)+' · level '+lvlOf(i.xp)};
  function view(){
-  const on=!!user;$('alogin').style.display=web&&!on?'':'none';$('alogout').style.display=on?'':'none';
+  const on=!!user;$('alogin').style.display=web&&!on?'':'none';$('alogout').style.display=on?'':'none';$('adel').style.display=on&&!TEST?'':'none';if(!on)$('adelbox').style.display='none';
   $('cloudbtn').style.display=web&&!on&&!TEST?'block':'none';
   $('atxt').textContent=!web?'Přihlášení funguje, jen když hru otevřeš z webové adresy.':TEST?'V testovací verzi se nic neukládá do účtu.':on?(user.displayName||user.email)+(state?' · '+state:''):(state||'Nepřihlášen. Postup je jen v tomto telefonu.');
  }
@@ -2458,6 +2475,33 @@ const FB={apiKey:'AIzaSyDzc20mau6ewY4oNml555nIXPiqTc_cQHQ',authDomain:'had-game-
   loading=false;
  }
  $('alogin').onclick=login;
+ // ---------- smazání účtu ----------
+  const codeOfUid=uid=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let h=2166136261,o='';for(let i=0;i<6;i++){for(const c of uid+'#'+i){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}o+=A[(h>>>7)%A.length]}return o};
+ {const box=$('adelbox');
+  $('adel').onclick=()=>{box.style.display='block';$('adel').style.display='none';box.scrollIntoView({block:'nearest'})};
+  $('adelno').onclick=()=>{box.style.display='none';view()};
+  $('adelyes').onclick=async()=>{
+   if(!user)return;const u=user,uid=u.uid;
+   try{await fa.reauthenticateWithPopup(u,provider)}catch(e){const t=why(e)||'';if(t)alert(t);return}
+   box.style.display='none';frozen=true;clearTimeout(timer2);say('mažu…');
+   let failed=0;const del=async r=>{try{await fs.deleteDoc(r)}catch(e){failed++}};
+   const each=async(q,fn)=>{try{const s=await fs.getDocs(q),a=[];s.forEach(d=>a.push(d));for(const d of a)await fn(d)}catch(e){failed++}};
+   const mine=async r=>{try{if((await fs.getDoc(r)).exists())await del(r)}catch(e){failed++}};
+   await each(fs.query(fs.collection(db,'pairs'),fs.where('u','array-contains',uid)),async p=>{
+    const x=p.data();if(x.st==='block'&&x.by!==uid)return; // cizí zablokování smazat nejde
+    const before=failed;await each(fs.collection(db,'pairs',p.id,'msg'),m=>del(fs.doc(db,'pairs',p.id,'msg',m.id)));if(failed===before)await del(fs.doc(db,'pairs',p.id))});
+   // denní výzva existuje od konce prosince 2026
+   for(let d=new Date(2026,11,28),end=Date.now()+864e5;+d<=end;d.setDate(d.getDate()+1))
+    await mine(fs.doc(db,'daily',d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),'scores',uid));
+   await mine(fs.doc(db,'codes',codeOfUid(uid)));await mine(fs.doc(db,'board',uid));
+   // účet se ruší až nakonec a jen když se data opravdu smazala
+   if(!failed)await mine(ref());
+   if(!failed)try{await fa.deleteUser(u)}catch(e){failed++}
+   frozen=false;
+   if(failed){say('smazání se nepovedlo celé');alert('Nepovedlo se smazat všechno. Zkus to znovu, nebo napiš na egohad@email.cz.')}
+   else{cl={};try{localStorage.removeItem('had-cloud')}catch(e){}say('');alert('Účet je smazaný.')}
+  };
+ }
  // ---------- zprávy od hry, přátelé a chat ----------
  {let tab='news',admin=false,news=[],pairs=[],openId=null,subs=[],msub=null,code='';
   const on=id=>$(id).classList.contains('on'),
@@ -2470,7 +2514,7 @@ const FB={apiKey:'AIzaSyDzc20mau6ewY4oNml555nIXPiqTc_cQHQ',authDomain:'had-game-
    asked=p=>p.st==='req'&&p.from!==user.uid,
    fail=e=>alert(e&&e.code==='permission-denied'?'Server to nepovolil. Zkontroluj pravidla ve Firebase.':'Nepovedlo se to. Zkontroluj internet.');
   // kód hráče se spočítá z účtu, takže je na všech zařízeních stejný
-  const codeOf=uid=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let h=2166136261,o='';for(let i=0;i<6;i++){for(const c of uid+'#'+i){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}o+=A[(h>>>7)%A.length]}return o};
+  const codeOf=codeOfUid;
   const newsNew=()=>news.length&&news[0].t>seenNews();
   function dots(){
    const n=!!(user&&newsNew()),f=!!(user&&pairs.some(p=>asked(p)||unread(p)));
@@ -2690,9 +2734,10 @@ addEventListener('resize',nyMenu);
 setTimeout(nyMenu,1500);if(document.fonts)document.fonts.ready.then(nyMenu);
 // ---------- co je nového a aktualizace ----------
 // při každé nové verzi: zvednout VERSION a přidat záznam na začátek NOTES
-const VERSION='1.11';
+const VERSION='1.12';
 const NOTES=[
-{v:'1.11',date:'30. 12. 2026',added:['📊 Anonymní počítadlo návštěv (bez cookies a bez jmen)']},
+{v:'1.12',date:'30. 12. 2026',added:['🔒 Stránka Soukromí v nastavení','🗑️ Smazání účtu v profilu']},
+ {v:'1.11',date:'30. 12. 2026',added:['📊 Anonymní počítadlo návštěv (bez cookies a bez jmen)']},
  {v:'1.10',date:'30. 12. 2026',added:['📤 Výsledek jde po hře poslat kamarádovi'],changed:['Odkaz na hru má obrázek a popisek']},
  {v:'1.9',date:'30. 12. 2026',added:['❤️ 3 životy v běžných misích'],changed:['Bonus v misi 15: hodně truhel, jen 3 plné','Větší šipky na ovládání']},
  {v:'1.8',date:'30. 12. 2026',
