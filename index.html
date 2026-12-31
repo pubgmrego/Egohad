@@ -2,13 +2,37 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
+<script>
+// půlnoční přepnutí na 2.0: 1.1.2027 00:00 našeho času, podle času serveru (ne podle hodin v telefonu)
+(function(){
+ if(!/^https?:/.test(location.protocol))return;
+ const AT=Date.UTC(2026,11,31,23,0,0),base=location.pathname.replace(/index\.html$/,'');
+ let off=null,done=false;
+ const read=r=>{const t=Date.parse(r.date);if(r.status===200&&t){off=t+(+r.age||0)*1000-Date.now()}return r.status===200&&!!t&&Date.now()+off>=AT};
+ const go=()=>{done=true;document.documentElement.style.visibility='hidden';location.replace(base+'novy.html'+location.search)};
+ // při otevření: zeptat se hned, ještě než se stará hra spustí
+ try{const q=new XMLHttpRequest();q.open('HEAD',base+'novy.html?t='+Date.now(),false);q.send();
+  if(read({status:q.status,date:q.getResponseHeader('date'),age:q.getResponseHeader('age')})){go();return}}catch(e){}
+ // hra už běží přes půlnoc: přepne, jakmile je hráč v menu (rozehranou hru nepřeruší)
+ let busy=false;
+ async function check(){
+  const m=document.getElementById('menu');
+  if(done||busy||document.hidden||!m||!m.classList.contains('on')||(off!==null&&Date.now()+off<AT))return;
+  busy=true;
+  try{const r=await fetch(base+'novy.html?t='+Date.now(),{method:'HEAD',cache:'no-store'});
+   if(read({status:r.status,date:r.headers.get('date'),age:r.headers.get('age')}))go()}catch(e){}
+  busy=false;
+ }
+ setInterval(check,1000);document.addEventListener('visibilitychange',check);
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>MrSnake</title>
+<title>Had</title>
 <link rel="canonical" href="https://pubgmrego.github.io/Egohad/">
-<meta name="description" content="MrSnake, had, co loví myši. Mise, bossové a denní výzva. Zdarma v prohlížeči.">
+<meta name="description" content="Had, co loví myši. Mise, bossové a denní výzva. Zdarma v prohlížeči.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pubgmrego.github.io/Egohad/">
-<meta property="og:title" content="MrSnake: Dáš víc než já?">
+<meta property="og:title" content="Had: Dáš víc než já?">
 <meta property="og:description" content="Mise, bossové a denní výzva. Zdarma v prohlížeči, nic se neinstaluje.">
 <meta property="og:image" content="https://pubgmrego.github.io/Egohad/og.png">
 <meta property="og:image:width" content="1200">
@@ -338,9 +362,6 @@ body.joy #joy{display:block;margin:8px 0 14px}
 body.joy:has(#game.on){overscroll-behavior:none}
 @media (max-height:700px){#joy{width:128px;height:128px}#joy b{left:36px;top:36px;width:56px;height:56px}#joy i:nth-child(1){transform:translateY(-49px)}#joy i:nth-child(2){transform:translateX(49px)}#joy i:nth-child(3){transform:translateY(49px)}#joy i:nth-child(4){transform:translateX(-49px)}body.joy #joy{margin-bottom:2px}}
 #ver{color:#6b7280;font-size:13px}
-#menu h1{white-space:nowrap}
-#menu h1 .logo{display:inline-block;text-align:left;line-height:.95;font-size:.8em;vertical-align:middle;margin-left:-.1em}
-#menu h1 .logo b{color:#4ade80}
 #menu h1{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 #menu>#cloudbtn{display:none;width:260px;font-size:15px;padding:10px 16px;letter-spacing:0}
 #acc{display:flex;flex-direction:column;gap:10px;text-align:center}
@@ -453,7 +474,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',sta
 </head>
 <body>
 <div id="cloudbox"><div class="card"><b>Který postup chceš?</b><small>V účtu i v telefonu je jiný. Ten druhý se přepíše.</small><button id="usecloud"></button><button id="uselocal"></button></div></div>
-<div id="menu" class="screen on"><button id="testbtn"></button><button id="mebtn" aria-label="Profil"><canvas id="miniava" width="100" height="100"></canvas></button><h1>🐍<span class="logo">Mr<br><b>Snake</b></span></h1>
+<div id="menu" class="screen on"><button id="testbtn"></button><button id="mebtn" aria-label="Profil"><canvas id="miniava" width="100" height="100"></canvas></button><h1>🐍 Had</h1>
 <canvas id="nyart" aria-hidden="true"></canvas><div id="nyear">2027</div><div id="nycount"></div>
 <div id="testnote">Testovací verze · vše odemčeno</div>
 <button data-go="play" id="bplay" style="background:#16a34a">▶ Hrát</button>
@@ -545,11 +566,11 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',sta
 <button id="defbtn">↺ Výchozí nastavení</button>
 <button id="notesbtn">📰 Co je nového</button>
 <button data-go="privacy">🔒 Soukromí</button>
-<small id="ver">MrSnake · verze 1.24 (beta)</small>
+<small id="ver">Had · verze 1.24 (beta)</small>
 <button data-go="menu">← Zpět</button></div>
 <div id="privacy" class="screen"><h1>Soukromí</h1>
 <div class="card wide" style="max-height:62vh;overflow-y:auto;text-align:left;font-size:14px;line-height:1.45;overscroll-behavior:contain">
-<p><b>Kdo hru provozuje</b><br>Kuba Štrobl, autor hry MrSnake. Kontakt: <a href="mailto:egohad@email.cz" style="color:#93c5fd">egohad@email.cz</a></p>
+<p><b>Kdo hru provozuje</b><br>Kuba Štrobl, autor hry Had. Kontakt: <a href="mailto:egohad@email.cz" style="color:#93c5fd">egohad@email.cz</a></p>
 <p><b>Bez přihlášení</b><br>Postup a nastavení se ukládají jen ve tvém telefonu nebo počítači. Smažeš je vymazáním dat stránky v prohlížeči.</p>
 <p><b>Po přihlášení přes Google</b><br>Na server (Google Firebase) se ukládá tvoje jméno a e-mail z Google účtu a postup ve hře, aby šel obnovit na jiném zařízení.</p>
 <p><b>Co vidí ostatní hráči</b><br>Přezdívku, obrázek, rámeček, rekordy, hvězdičky a skóre z denní výzvy. Jméno z Googlu ani e-mail v žebříčku nejsou.</p>
@@ -589,7 +610,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',sta
 <div id="joy" aria-label="Joystick"><i>▲</i><i>▶</i><i>▼</i><i>◀</i><b></b></div>
 <div id="bottom"><span style="margin-right:auto;display:flex;gap:6px"><button id="calm"></button><button id="shed"></button></span><button id="start">Hrát</button></div>
 </div>
-<div id="welcome" role="dialog" aria-label="Vítej"><div class="card"><b style="font-size:26px">🐍 Vítej v MrSnake!</b>
+<div id="welcome" role="dialog" aria-label="Vítej"><div class="card"><b style="font-size:26px">🐍 Vítej v Hadovi!</b>
 <button id="wlogin" style="background:#15803d">Přihlásit se přes Google</button><small>Registrace není potřeba, stačí Google účet. Postup se ti uloží a uvidíš žebříčky a přátele. Ukládá se jméno a e-mail z Googlu.</small>
 <button id="wguest">Hrát jako host</button><small>Postup zůstane jen v tomhle telefonu. Přihlásit se můžeš kdykoli v profilu.</small></div></div>
 <div id="nickbox" role="dialog" aria-label="Přezdívka"><div class="card"><b style="font-size:24px">Vyber si přezdívku</b><small style="display:block;margin-top:6px;color:#d1d5db">Uvidí ji ostatní. Každý hráč má svoji.</small>
@@ -766,6 +787,13 @@ SKINS[18]=['#030712','#1f2937','#4b5563','','','#111827'];NAMES[18]='Ninja';FLOO
 SKINS[19]=['#475569','#e2e8f0','#ffffff','','','#cbd5e1'];NAMES[19]='Kosmonaut';FLOORS[20]=['Měsíc',0,'#0b1026',[]];
 SKINS[20]=['#020617','#1e1b4b','#4338ca','','','#312e81'];NAMES[20]='Ohňostroj';FLOORS[21]=['Noční město',0,'#0d1333',[]];
 // silvestrovský set, padá jen z kola štěstí
+// kreslicí pomůcky: musí být nahoře, mapa se maluje už při startu
+const gO=(g,a,b,rx,ry,c,r=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(a,b,rx,ry,r,0,7);g.fill()};
+const gP=(g,pts,c)=>{g.fillStyle=c;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.fill()};
+const gL=(g,pts,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()};
+const gR=(g,c,r,w,col,a=0,b=0)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.arc(a,b,r,0,7);g.stroke()};
+const gS=(g,a,b,r,c,n=4)=>gP(g,Array.from({length:n*2},(_,i)=>{const t=i*Math.PI/n-Math.PI/2,q=i%2?r*.42:r;return[a+Math.cos(t)*q,b+Math.sin(t)*q]}),c);
+const seeded01=n=>()=>(n=(n*16807)%2147483647)/2147483647;
 const NY={skin:20,floor:21,frame:13,level:Infinity};
 // sety za level: Kovboj a tři další
 const SETS=[COW,{skin:17,floor:18,frame:9,level:20},{skin:18,floor:19,frame:10,level:30},{skin:19,floor:20,frame:11,level:40},NY];
@@ -1358,11 +1386,11 @@ const GAMEURL='https://pubgmrego.github.io/Egohad/?ref=sdileni';
 let shareMsg='';
 function shareText(){
  const st=n=>'⭐'.repeat(n);
- if(level<0&&daily){const d=new Date();return '📅 Denní výzva v MrSnake '+d.getDate()+'. '+(d.getMonth()+1)+'.: moje skóre je '+score+'. Dáš víc?'}
- if(level<0)return '🐍 MrSnake, '+DIFFS[diff].name+': moje skóre je '+score+'. Dáš víc?';
- if(isBonus())return '🐍 MrSnake, bonusová mise '+(level+1)+': '+st(gotStars)+' Dáš to líp?';
- if(won)return '🐍 MrSnake, mise '+(level+1)+' '+st(gotStars)+' za '+Math.ceil(clock/1000)+' s. Dáš to líp?';
- return '🐍 MrSnake, mise '+(level+1)+' mi dává zabrat 💀 Dáš ji?';
+ if(level<0&&daily){const d=new Date();return '📅 Denní výzva v Hadovi '+d.getDate()+'. '+(d.getMonth()+1)+'.: moje skóre je '+score+'. Dáš víc?'}
+ if(level<0)return '🐍 Had, '+DIFFS[diff].name+': moje skóre je '+score+'. Dáš víc?';
+ if(isBonus())return '🐍 Had, bonusová mise '+(level+1)+': '+st(gotStars)+' Dáš to líp?';
+ if(won)return '🐍 Had, mise '+(level+1)+' '+st(gotStars)+' za '+Math.ceil(clock/1000)+' s. Dáš to líp?';
+ return '🐍 Had, mise '+(level+1)+' mi dává zabrat 💀 Dáš ji?';
 }
 document.getElementById('share').onclick=async()=>{
  track('sdileni');
@@ -1877,11 +1905,6 @@ function goldExtras(g){
  g.fillStyle='#fff';for(const[u,v,r]of[[12,20,7],[89,30,5],[86,76,6],[13,74,4]]){g.beginPath();g.moveTo(u,v-r);g.quadraticCurveTo(u,v,u+r,v);g.quadraticCurveTo(u,v,u,v+r);g.quadraticCurveTo(u,v,u-r,v);g.quadraticCurveTo(u,v,u,v-r);g.fill()}
 }
 // ---------- sety Pirát (17), Ninja (18), Vesmír (19) ----------
-const gO=(g,a,b,rx,ry,c,r=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(a,b,rx,ry,r,0,7);g.fill()};
-const gP=(g,pts,c)=>{g.fillStyle=c;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.fill()};
-const gL=(g,pts,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()};
-const gR=(g,c,r,w,col,a=0,b=0)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.arc(a,b,r,0,7);g.stroke()};
-const gS=(g,a,b,r,c,n=4)=>gP(g,Array.from({length:n*2},(_,i)=>{const t=i*Math.PI/n-Math.PI/2,q=i%2?r*.42:r;return[a+Math.cos(t)*q,b+Math.sin(t)*q]}),c);
 // doplňky na hlavě ve hře (hlava míří doprava)
 function setHead(w){
  const g=x;
@@ -1926,7 +1949,6 @@ function drawSetFrame(id){
  return cv3.toDataURL();
 }
 // plochy setů: jen ozdoby, nic nepřekáží
-const seeded01=n=>()=>(n=(n*16807)%2147483647)/2147483647;
 function paintCity(g){
  const R=seeded01(31);g.fillStyle='#0d1333';g.fillRect(0,0,400,400);for(let i=0;i<90;i++)gO(g,R()*400,R()*300,1.1,1.1,'#fff');
  g.globalAlpha=.55;for(const[a,b,r,c]of[[68,70,34,'#f472b6'],[205,42,24,'#4ade80'],[332,88,40,'#facc15']])for(let i=0;i<14;i++){const t=i*Math.PI/7;gL(g,[[a+Math.cos(t)*r*.4,b+Math.sin(t)*r*.4],[a+Math.cos(t)*r,b+Math.sin(t)*r]],2.5,c);gO(g,a+Math.cos(t)*r*1.22,b+Math.sin(t)*r*1.22,2,2,c)}
@@ -2985,7 +3007,7 @@ setTimeout(nyMenu,1500);if(document.fonts)document.fonts.ready.then(nyMenu);
 // při každé nové verzi: zvednout VERSION a přidat záznam na začátek NOTES
 const VERSION='1.24';
 const NOTES=[
-{v:'1.24',date:'30. 12. 2026',added:['🐍 Hra se jmenuje MrSnake','🐭 Kde myši utíkají, utíkají i zlaté a jedovaté'],changed:['✨ Zlatá myš se v kampani objevuje v náhodnou chvíli']},
+{v:'1.24',date:'30. 12. 2026',added:['🐭 Kde myši utíkají, utíkají i zlaté a jedovaté'],changed:['✨ Zlatá myš se v kampani objevuje v náhodnou chvíli']},
 {v:'1.23',date:'30. 12. 2026',added:['✨ Záblesk, když najdeš plnou truhlu','🎁 Po bonusu vidíš, co v truhlách bylo'],changed:['🐭 V kampani je zlatá myš navíc vedle bílé, ne místo ní']},
 {v:'1.22',date:'30. 12. 2026',added:['🐭 V denní výzvě se část myší hýbe'],changed:['✨ Zlaté myši v denní výzvě po 6 vteřinách zbělají']},
 {v:'1.21',date:'30. 12. 2026',added:[],changed:['🏆 Rekordy Free game začínají všem od nuly, se skilly i bez nich']},
