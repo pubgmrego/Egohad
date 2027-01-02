@@ -3646,7 +3646,7 @@ addEventListener('pointermove',e=>{if(!swipe)return;const a=e.clientX-swipe[0],b
 addEventListener('pointerup',()=>swipe=null);addEventListener('pointercancel',()=>swipe=null);
 // ---------- Silvestr 2027 a kolo štěstí ----------
 const NY_END=new Date(2027,0,7).getTime(),MIDNIGHT=new Date(2027,0,1).getTime(),nyOn=()=>false; // silvestr skončil, 2.0 vychází 1.1.
-const dayNum=()=>{const d=new Date(hnow());return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/864e5)};
+function dayNum(){const d=new Date(hnow());return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/864e5)} // function: volá se už při startu
 const dayReady=()=>!prof.wheel||dayNum()>prof.wheel.d,freeSpins=()=>prof.wheel&&prof.wheel.free||0;
 const wheelReady=()=>TEST||dayReady()||freeSpins()>0;
 const toMidnight=()=>{const d=new Date(hnow()),m=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1),s=Math.ceil((m-d)/60000);return Math.floor(s/60)+' h '+s%60+' min'};
@@ -3761,8 +3761,10 @@ addEventListener('resize',nyMenu);
 setTimeout(nyMenu,1500);if(document.fonts)document.fonts.ready.then(nyMenu);
 // ---------- co je nového a aktualizace ----------
 // při každé nové verzi: zvednout VERSION a přidat záznam na začátek NOTES
-const VERSION='2.1.1';
+const VERSION='2.1.2';
+document.getElementById('vcorner').textContent='verze '+VERSION+' (beta) · co je nového';document.getElementById('ver').textContent='MrSnake · verze '+VERSION+' (beta)';
 const NOTES=[
+{v:'2.1.2',date:'leden 2027',changed:['Opraveno: po odměně z Free game šlo hlavní plochu jen koukat a nešlo na nic klepnout','V rohu je správné číslo verze']},
 {v:'2.1.1',date:'leden 2027',changed:['Hra teď umí ukázat, co se pokazilo, kdyby se zasekla']},
 {v:'2.1.0',date:'leden 2027',added:['🐻 Medvěd po každém druhém dupnutí usne: najeď do něj!','Med přiláká medvěda, 1–2× za hru','Spadlé kameny, liány a slupky zůstávají ležet','Rámeček Zlatá myška za level 35','Opravené počítadlo bossů']},
 {v:'2.0',date:'leden 2027',added:['👻 Po záchraně je had 3 vteřiny duch: projde sám sebou a otočí se tam, kde je místo','❄️ Zimní menu: polární záře, zamrzlé jezero a ledový had v logu','🐉 K Zimnímu drakovi patří i mapa Ledové doupě a rámeček Dračí led','🐉 Zimní drak: nová hlavní výhra na kole štěstí (Ohňostroj tam zůstává jako vzácná)','🧹 Přehlednější menu: ikonky nahoře s popisky, skiny najdeš v Obchodě a v profilu','📋 Bludiště v denních a týdenních úkolech i v úspěších','⛄ Kobralák: skin, mapa, rámeček a ikonka za lednové bludiště','🌀 Bludiště dne s kalendářem a řadou dní','🌴 Džungle: nové mise 31–40','🏔️ Hory: mise 41–50, propasti a padající kameny','🐻 Boss Medvěd, skin Korálovka a kamenný rámeček','🐸 Bažina: mise 51–60, lekníny, mlha a žáby','🐊 Boss Krokodýl, skin Ploskolebec a rákosový rámeček','💎 Krystalový a ✨ světluškový bonus','🐍 Boss Anakonda a skin Anakonda','🌊 Řeka, 🌿 padající liány, 🐸 jedovatá žába a 🐒 opice, co házejí slupky od banánů','🍌 Banánový bonus','🌴 Mapy Džungle, Hory a Bažina do Free game'],changed:['Opravená česká písmenka s háčkem a kroužkem',]},
