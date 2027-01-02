@@ -2,6 +2,10 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
+<script>/* když něco spadne, ukáže to dole (klepnutím zmizí) */(function(){const log=[];let box;
+const add=t=>{if(log.length>5||log.includes(t))return;log.push(t);const show=()=>{if(!box){box=document.createElement('div');box.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:40%;overflow:auto;z-index:2147483647;background:#000;color:#4ade80;font:12px monospace;padding:10px;white-space:pre-wrap';box.onclick=()=>box.style.display='none'}box.textContent='CHYBA (udělej screenshot)\n'+log.join('\n');box.style.display='';document.body.appendChild(box)};document.body?show():addEventListener('DOMContentLoaded',show)};
+addEventListener('error',e=>{if(e.message&&e.message!=='Script error.')add(e.message+' @ '+e.lineno+':'+e.colno)});
+addEventListener('unhandledrejection',e=>{const r=e.reason,t=String(r&&(r.stack||r.message)||r);if(!/network|fetch|offline|unavailable|permission|auth\/|import/i.test(t))add(t.slice(0,300))});})();</script>
 <script>/* uklidit adresu po půlnočním přepnutí */if(/\/novy\.html$/.test(location.pathname))history.replaceState(history.state,'',location.pathname.replace(/novy\.html$/,'')+location.search);</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>MrSnake</title>
@@ -2496,6 +2500,8 @@ function buzz(p){if(vibes)try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}
 // profil: přezdívka, avatar a statistiky (jen v tomto telefonu)
 let me={nick:'',ava:0,games:0,mice:0,gold:0,time:0};
 try{Object.assign(me,JSON.parse(LS.getItem('had-me'))||{})}catch(e){}
+// poškozený záznam nesmí shodit celou hru
+if(me.top&&!Array.isArray(me.top))delete me.top;
 const saveMe=()=>save('had-me',JSON.stringify(me));
 // 1.21: jednorázově vynuluje rekordy Free game (dřív se hry se skilly a bez nich míchaly)
 {let ep=0;try{ep=(JSON.parse(LS.getItem('had-free'))||{}).ep}catch(e){}
@@ -3755,8 +3761,9 @@ addEventListener('resize',nyMenu);
 setTimeout(nyMenu,1500);if(document.fonts)document.fonts.ready.then(nyMenu);
 // ---------- co je nového a aktualizace ----------
 // při každé nové verzi: zvednout VERSION a přidat záznam na začátek NOTES
-const VERSION='2.1.0';
+const VERSION='2.1.1';
 const NOTES=[
+{v:'2.1.1',date:'leden 2027',changed:['Hra teď umí ukázat, co se pokazilo, kdyby se zasekla']},
 {v:'2.1.0',date:'leden 2027',added:['🐻 Medvěd po každém druhém dupnutí usne: najeď do něj!','Med přiláká medvěda, 1–2× za hru','Spadlé kameny, liány a slupky zůstávají ležet','Rámeček Zlatá myška za level 35','Opravené počítadlo bossů']},
 {v:'2.0',date:'leden 2027',added:['👻 Po záchraně je had 3 vteřiny duch: projde sám sebou a otočí se tam, kde je místo','❄️ Zimní menu: polární záře, zamrzlé jezero a ledový had v logu','🐉 K Zimnímu drakovi patří i mapa Ledové doupě a rámeček Dračí led','🐉 Zimní drak: nová hlavní výhra na kole štěstí (Ohňostroj tam zůstává jako vzácná)','🧹 Přehlednější menu: ikonky nahoře s popisky, skiny najdeš v Obchodě a v profilu','📋 Bludiště v denních a týdenních úkolech i v úspěších','⛄ Kobralák: skin, mapa, rámeček a ikonka za lednové bludiště','🌀 Bludiště dne s kalendářem a řadou dní','🌴 Džungle: nové mise 31–40','🏔️ Hory: mise 41–50, propasti a padající kameny','🐻 Boss Medvěd, skin Korálovka a kamenný rámeček','🐸 Bažina: mise 51–60, lekníny, mlha a žáby','🐊 Boss Krokodýl, skin Ploskolebec a rákosový rámeček','💎 Krystalový a ✨ světluškový bonus','🐍 Boss Anakonda a skin Anakonda','🌊 Řeka, 🌿 padající liány, 🐸 jedovatá žába a 🐒 opice, co házejí slupky od banánů','🍌 Banánový bonus','🌴 Mapy Džungle, Hory a Bažina do Free game'],changed:['Opravená česká písmenka s háčkem a kroužkem',]},
 {v:'1.24',date:'30. 12. 2026',added:['🐍 Hra se jmenuje MrSnake','🐭 Kde myši utíkají, utíkají i zlaté a jedovaté'],changed:['✨ Zlatá myš se v kampani objevuje v náhodnou chvíli']},
